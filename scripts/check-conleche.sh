@@ -124,9 +124,10 @@ if grep -q -i -E 'panic|not found|error' "$export_file.stderr"; then
   cat "$export_file.stderr"
   exit 1
 fi
-# con-leche counts one accepted declaration per def, theorem, opaque, axiom and inductive
-# record, not the quotient records, which its own prelude installs; this counts the same.
-records="$(grep -c -E '^\{"(thm|def|axiom|opaque|inductive)"' "$export_file" || true)"
+# con-leche counts one accepted declaration per def, theorem, opaque, axiom, inductive and
+# quotient record; this counts the same. (The con-leche of v4.35 installed the four quotient
+# records in its own prelude and did not count them; the one in v4.37.0-rc2 counts them.)
+records="$(grep -c -E '^\{"(thm|def|axiom|opaque|inductive|quot)"' "$export_file" || true)"
 axioms="$(grep -c -E '^\{"axiom"' "$export_file" || true)"
 echo "check-conleche: $records declaration records in the export ($axioms axioms)"
 
