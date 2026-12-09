@@ -102,7 +102,7 @@ unfolding. A Comparator run is what checks it, as Palomar's mechanical verificat
 | [Wyner's spherical covering exponent](Wyner/Challenge.lean) | `Palomar.Wyner.Challenge` | `MiscMath.Geometry.SphereCoveringExponent` | registered, `PALOMAR-2026-08-23-000001` |
 | [Hoeffding's extrema at a fixed mean](Hoeffding/Challenge.lean) | `Palomar.Hoeffding.Challenge` | `MiscMath.Probability.PoissonTrialsFixedMean` | registered, `PALOMAR-2026-09-07-000011` |
 | [The Kolmogorov–Arnold representation theorem](KolmogorovArnold/Challenge.lean) | `Palomar.KolmogorovArnold.Challenge` | `MiscMath.Analysis.KolmogorovArnold` | registered, `PALOMAR-2026-09-11-000002` |
-| [Hong and Kung's red-blue pebble game](RedBluePebbleGame/Challenge.lean) | `Palomar.RedBluePebbleGame.Challenge` | `MiscMath.Computability.RedBluePebbleGame` | prepared, not submitted |
+| [Hong and Kung's red-blue pebble game](RedBluePebbleGame/Challenge.lean) | `Palomar.RedBluePebbleGame.Challenge` | `MiscMath.Computability.RedBluePebbleGame` | registered, `PALOMAR-2026-09-30-000014` |
 
 ## Where this work lives
 
@@ -125,7 +125,10 @@ clauses, an unclear statement of what an earlier machine review had inspected, a
 witness `g = f/3` that is not continuous off the cube — corrected in `7a3052c`, which was
 resubmitted, registered on 2026-09-11 as `PALOMAR-2026-09-11-000002`, and folded into `main`
 by a plain merge, so that both submitted commits stay reachable. Its development repository
-is a separate matter, discussed at the end of this section.
+is a separate matter, discussed at the end of this section. The red-blue pebble game's took
+the same route, on `palomar-red-blue-pebble-game`: its one submission, at `95624a5`, passed
+mechanical verification and the editorial review with no change requested, was registered on
+2026-09-30 as `PALOMAR-2026-09-30-000014`, and was folded into `main`.
 
 Two consequences worth remembering:
 
