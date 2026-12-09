@@ -331,7 +331,7 @@ private def e1Vec (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
 
 /-- The spherical cap cut out by the angle bound `a` around `e₁`. -/
 private def capSet (n : ℕ) (a : ℝ) : Set (SpherePoint n) :=
-  {x | InnerProductGeometry.angle x.1 (e1Vec n) ≤ a}
+  {x | InnerProductGeometry.angle x.val (e1Vec n) ≤ a}
 
 /-- The normalized spherical cap measure. For `n = 0` we set it to `0`. -/
 private def capMeasure (n : ℕ) (a : ℝ) : ℝ :=
@@ -387,7 +387,7 @@ private theorem mem_capSet_iff_cos_le_coord0 {n : ℕ} (hn : 0 < n)
     x ∈ capSet n a ↔ Real.cos a ≤ (x : EuclideanSpace ℝ (Fin n)) ⟨0, hn⟩ := by
   have hapi' : a ≤ Real.pi := by linarith [hapi]
   have hxnorm : ‖(x : EuclideanSpace ℝ (Fin n))‖ = 1 := by
-    have hx' := x.2
+    have hx' := x.property
     rwa [Metric.mem_sphere, dist_eq_norm, sub_zero] at hx'
   have he1norm : ‖e1Vec n‖ = 1 := norm_e1Vec hn
   constructor
@@ -549,7 +549,7 @@ private theorem mem_capCone_succ_iff (n : ℕ)
       exact (mem_capSet_iff_cos_le_splitFirstCoord_zero n ha0 hapi u).1 hu
     have hunorm :
         ‖(((u : SpherePoint (n + 1)) : EuclideanSpace ℝ (Fin (n + 1))))‖ = 1 := by
-      have hu' := u.2
+      have hu' := u.property
       rwa [Metric.mem_sphere, dist_eq_norm, sub_zero] at hu'
     constructor
     · simpa [norm_smul, hunorm, abs_of_pos hr.1] using hr.1
@@ -964,7 +964,7 @@ private theorem capCone_subset_ball (n : ℕ) (a : ℝ) :
   rintro x ⟨r, hr, y, ⟨u, _, rfl⟩, rfl⟩
   rw [Metric.mem_ball, dist_eq_norm, sub_zero, norm_smul]
   have hu_norm : ‖((u : SpherePoint n) : EuclideanSpace ℝ (Fin n))‖ = 1 := by
-    have hu_sphere := u.2
+    have hu_sphere := u.property
     rwa [Metric.mem_sphere, dist_eq_norm, sub_zero] at hu_sphere
   simp [abs_of_pos hr.1, hu_norm, hr.2]
 
@@ -1200,34 +1200,34 @@ end CapBounds
 
 /-- The spherical cap of angular radius `a` around the sphere point `v`. -/
 private def capAround {n : ℕ} (v : SpherePoint n) (a : ℝ) : Set (SpherePoint n) :=
-  {x | InnerProductGeometry.angle x.1 v.1 ≤ a}
+  {x | InnerProductGeometry.angle x.val v.val ≤ a}
 
 @[simp]
 private theorem mem_capAround {n : ℕ} {v x : SpherePoint n} {a : ℝ} :
-    x ∈ capAround v a ↔ InnerProductGeometry.angle x.1 v.1 ≤ a :=
+    x ∈ capAround v a ↔ InnerProductGeometry.angle x.val v.val ≤ a :=
   Iff.rfl
 
 @[simp]
 private theorem norm_spherePoint {n : ℕ} (x : SpherePoint n) :
     ‖(x : EuclideanSpace ℝ (Fin n))‖ = 1 := by
-  have hx := x.2
+  have hx := x.property
   rwa [Metric.mem_sphere, dist_eq_norm, sub_zero] at hx
 
 /-- The reflection sending `e₁` to the sphere point `v`. -/
 private def capCenterReflection {n : ℕ} (v : SpherePoint n) :
     EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n) :=
-  Submodule.reflection (ℝ ∙ (e1Vec n - v.1))ᗮ
+  Submodule.reflection (ℝ ∙ (e1Vec n - v.val))ᗮ
 
 private theorem capCenterReflection_map_e1Vec {n : ℕ} (hn : 0 < n) (v : SpherePoint n) :
-    capCenterReflection v (e1Vec n) = v.1 := by
-  have hvnorm : ‖v.1‖ = 1 := norm_spherePoint v
-  have heq : ‖e1Vec n‖ = ‖v.1‖ := by
+    capCenterReflection v (e1Vec n) = v.val := by
+  have hvnorm : ‖v.val‖ = 1 := norm_spherePoint v
+  have heq : ‖e1Vec n‖ = ‖v.val‖ := by
     rw [norm_e1Vec hn, hvnorm]
   simpa [capCenterReflection] using
-    (Submodule.reflection_sub (v := e1Vec n) (w := v.1) heq)
+    (Submodule.reflection_sub (v := e1Vec n) (w := v.val) heq)
 
 private theorem capCenterReflection_symm_apply_v {n : ℕ} (hn : 0 < n) (v : SpherePoint n) :
-    (capCenterReflection v).symm v.1 = e1Vec n := by
+    (capCenterReflection v).symm v.val = e1Vec n := by
   have hmap := capCenterReflection_map_e1Vec hn v
   simpa using (congrArg (capCenterReflection v).symm hmap).symm
 
@@ -1236,34 +1236,34 @@ private theorem image_capSet_eq_capAround {n : ℕ} (hn : 0 < n) (v : SpherePoin
   ext x
   constructor
   · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    refine ⟨⟨capCenterReflection v z.1, ?_⟩, ?_, rfl⟩
+    refine ⟨⟨capCenterReflection v z.val, ?_⟩, ?_, rfl⟩
     · rw [Metric.mem_sphere, dist_eq_norm, sub_zero]
-      exact ((capCenterReflection v).norm_map z.1).trans (norm_spherePoint z)
+      exact ((capCenterReflection v).norm_map z.val).trans (norm_spherePoint z)
     · have hangle :
-          InnerProductGeometry.angle ((capCenterReflection v) z.1)
+          InnerProductGeometry.angle ((capCenterReflection v) z.val)
             ((capCenterReflection v) (e1Vec n)) ≤ a := by
         calc
-          InnerProductGeometry.angle ((capCenterReflection v) z.1)
+          InnerProductGeometry.angle ((capCenterReflection v) z.val)
               ((capCenterReflection v) (e1Vec n))
-            = InnerProductGeometry.angle z.1 (e1Vec n) := by
+            = InnerProductGeometry.angle z.val (e1Vec n) := by
                 simpa using
-                  ((capCenterReflection v).toLinearIsometry.angle_map z.1 (e1Vec n))
+                  ((capCenterReflection v).toLinearIsometry.angle_map z.val (e1Vec n))
           _ ≤ a := hz
       simpa [capCenterReflection_map_e1Vec hn v] using hangle
   · rintro ⟨x', hx', rfl⟩
-    refine ⟨(capCenterReflection v).symm x'.1, ?_, by simp⟩
-    refine ⟨⟨(capCenterReflection v).symm x'.1, ?_⟩, ?_, rfl⟩
+    refine ⟨(capCenterReflection v).symm x'.val, ?_, by simp⟩
+    refine ⟨⟨(capCenterReflection v).symm x'.val, ?_⟩, ?_, rfl⟩
     · rw [Metric.mem_sphere, dist_eq_norm, sub_zero]
-      exact ((capCenterReflection v).symm.norm_map x'.1).trans (norm_spherePoint x')
+      exact ((capCenterReflection v).symm.norm_map x'.val).trans (norm_spherePoint x')
     · have hangle :
-          InnerProductGeometry.angle ((capCenterReflection v).symm x'.1)
-            ((capCenterReflection v).symm v.1) ≤ a := by
+          InnerProductGeometry.angle ((capCenterReflection v).symm x'.val)
+            ((capCenterReflection v).symm v.val) ≤ a := by
         calc
-          InnerProductGeometry.angle ((capCenterReflection v).symm x'.1)
-              ((capCenterReflection v).symm v.1)
-            = InnerProductGeometry.angle x'.1 v.1 := by
+          InnerProductGeometry.angle ((capCenterReflection v).symm x'.val)
+              ((capCenterReflection v).symm v.val)
+            = InnerProductGeometry.angle x'.val v.val := by
                 simpa using
-                  ((capCenterReflection v).symm.toLinearIsometry.angle_map x'.1 v.1)
+                  ((capCenterReflection v).symm.toLinearIsometry.angle_map x'.val v.val)
           _ ≤ a := hx'
       simpa [capSet, Set.mem_ofPred_eq, capCenterReflection_symm_apply_v hn v] using hangle
 
@@ -1282,59 +1282,59 @@ private theorem preimage_capAroundCone_eq_capCone
     simpa using hxy
   · rintro ⟨r, hr, y, hy, rfl⟩
     rcases hy with ⟨z, hz, rfl⟩
-    refine ⟨r, hr, capCenterReflection v z.1, ?_, ?_⟩
-    · refine ⟨⟨capCenterReflection v z.1, ?_⟩, ?_, rfl⟩
+    refine ⟨r, hr, capCenterReflection v z.val, ?_, ?_⟩
+    · refine ⟨⟨capCenterReflection v z.val, ?_⟩, ?_, rfl⟩
       · rw [Metric.mem_sphere, dist_eq_norm, sub_zero]
-        exact ((capCenterReflection v).norm_map z.1).trans (norm_spherePoint z)
+        exact ((capCenterReflection v).norm_map z.val).trans (norm_spherePoint z)
       · have hangle :
-            InnerProductGeometry.angle ((capCenterReflection v) z.1)
+            InnerProductGeometry.angle ((capCenterReflection v) z.val)
               ((capCenterReflection v) (e1Vec n)) ≤ a := by
           calc
-            InnerProductGeometry.angle ((capCenterReflection v) z.1)
+            InnerProductGeometry.angle ((capCenterReflection v) z.val)
                 ((capCenterReflection v) (e1Vec n))
-              = InnerProductGeometry.angle z.1 (e1Vec n) := by
+              = InnerProductGeometry.angle z.val (e1Vec n) := by
                   simpa using
-                    ((capCenterReflection v).toLinearIsometry.angle_map z.1 (e1Vec n))
+                    ((capCenterReflection v).toLinearIsometry.angle_map z.val (e1Vec n))
             _ ≤ a := hz
         simpa [capCenterReflection_map_e1Vec hn v] using hangle
-    · exact ((capCenterReflection v).map_smul r z.1).symm
+    · exact ((capCenterReflection v).map_smul r z.val).symm
 
 private theorem measurableSet_capAround {n : ℕ} (v : SpherePoint n)
     {a : ℝ} (ha0 : 0 ≤ a) (hapi : a ≤ Real.pi / 2) :
     MeasurableSet (capAround v a) := by
   have hcont :
       Continuous fun x : SpherePoint n =>
-        inner ℝ (x : EuclideanSpace ℝ (Fin n)) v.1 := by
+        inner ℝ (x : EuclideanSpace ℝ (Fin n)) v.val := by
     fun_prop
   have hcap :
       capAround v a
-        = {x : SpherePoint n | Real.cos a ≤ inner ℝ (x : EuclideanSpace ℝ (Fin n)) v.1} := by
+        = {x : SpherePoint n | Real.cos a ≤ inner ℝ (x : EuclideanSpace ℝ (Fin n)) v.val} := by
     ext x
     have hxnorm : ‖(x : EuclideanSpace ℝ (Fin n))‖ = 1 := norm_spherePoint x
-    have hvnorm : ‖v.1‖ = 1 := norm_spherePoint v
+    have hvnorm : ‖v.val‖ = 1 := norm_spherePoint v
     constructor
     · intro hx
       have hapi' : a ≤ Real.pi := by linarith [Real.pi_pos]
       have hcos :
-          Real.cos a ≤ Real.cos (InnerProductGeometry.angle x.1 v.1) :=
+          Real.cos a ≤ Real.cos (InnerProductGeometry.angle x.val v.val) :=
         Real.cos_le_cos_of_nonneg_of_le_pi
           (InnerProductGeometry.angle_nonneg _ _) hapi' hx
       calc
-        Real.cos a ≤ Real.cos (InnerProductGeometry.angle x.1 v.1) := hcos
-        _ = inner ℝ x.1 v.1 := by
+        Real.cos a ≤ Real.cos (InnerProductGeometry.angle x.val v.val) := hcos
+        _ = inner ℝ x.val v.val := by
           rw [InnerProductGeometry.cos_angle, hxnorm, hvnorm]
           norm_num
     · intro hx
       have h_arccos :
-          Real.arccos (inner ℝ x.1 v.1) ≤ Real.arccos (Real.cos a) :=
+          Real.arccos (inner ℝ x.val v.val) ≤ Real.arccos (Real.cos a) :=
         Real.arccos_le_arccos hx
       have hacos : Real.arccos (Real.cos a) = a := by
         have hapi' : a ≤ Real.pi := by linarith [Real.pi_pos]
         exact Real.arccos_cos ha0 hapi'
       have hangle :
-          InnerProductGeometry.angle x.1 v.1 = Real.arccos (inner ℝ x.1 v.1) := by
+          InnerProductGeometry.angle x.val v.val = Real.arccos (inner ℝ x.val v.val) := by
         simp [InnerProductGeometry.angle, hxnorm, hvnorm]
-      change InnerProductGeometry.angle x.1 v.1 ≤ a
+      change InnerProductGeometry.angle x.val v.val ≤ a
       rw [hangle]
       exact le_trans h_arccos hacos.le
   rw [hcap]
@@ -1454,7 +1454,7 @@ private theorem sphereProbabilityMeasure_real_capAround_eq_capMeasure
 @[simp]
 private theorem norm_spherePoint' {n : ℕ} (x : SpherePoint n) :
     ‖(x : EuclideanSpace ℝ (Fin n))‖ = 1 := by
-  have hx := x.2
+  have hx := x.property
   rwa [Metric.mem_sphere, dist_eq_norm, sub_zero] at hx
 
 /-- If the angular distance between two sphere points is larger than `ε`, then their ambient
@@ -1462,9 +1462,9 @@ Euclidean distance is larger than `ε / 2`, provided `ε ≤ 1`. -/
 private theorem half_eps_lt_dist_of_angle_gt
     {n : ℕ} {u v : SpherePoint n} {ε : ℝ}
     (hε0 : 0 < ε) (_hε1 : ε ≤ 1)
-    (hangle : ε < InnerProductGeometry.angle u.1 v.1) :
+    (hangle : ε < InnerProductGeometry.angle u.val v.val) :
     ε / 2 < dist u v := by
-  let θ := InnerProductGeometry.angle u.1 v.1
+  let θ := InnerProductGeometry.angle u.val v.val
   have hε1 : ε ≤ 1 := _hε1
   have hθ_nonneg : 0 ≤ θ := InnerProductGeometry.angle_nonneg _ _
   have hθ_le_pi : θ ≤ Real.pi := InnerProductGeometry.angle_le_pi _ _
@@ -1503,16 +1503,16 @@ private theorem half_eps_lt_dist_of_angle_gt
     by simpa [div_eq_mul_inv, mul_assoc] using lt_of_le_of_lt hquarter_le_sin hsin_lt
   have hnorm_sq :
       dist u v * dist u v = 4 * Real.sin (θ / 2) * Real.sin (θ / 2) := by
-    have hu : ‖u.1‖ = 1 := norm_spherePoint' u
-    have hv : ‖v.1‖ = 1 := norm_spherePoint' v
-    change ‖u.1 - v.1‖ * ‖u.1 - v.1‖ = 4 * Real.sin (θ / 2) * Real.sin (θ / 2)
+    have hu : ‖u.val‖ = 1 := norm_spherePoint' u
+    have hv : ‖v.val‖ = 1 := norm_spherePoint' v
+    change ‖u.val - v.val‖ * ‖u.val - v.val‖ = 4 * Real.sin (θ / 2) * Real.sin (θ / 2)
     calc
-      ‖u.1 - v.1‖ * ‖u.1 - v.1‖
-          = ‖u.1‖ * ‖u.1‖ + ‖v.1‖ * ‖v.1‖
-              - 2 * ‖u.1‖ * ‖v.1‖ * Real.cos θ := by
+      ‖u.val - v.val‖ * ‖u.val - v.val‖
+          = ‖u.val‖ * ‖u.val‖ + ‖v.val‖ * ‖v.val‖
+              - 2 * ‖u.val‖ * ‖v.val‖ * Real.cos θ := by
                 simpa [θ] using
                   norm_sub_sq_eq_norm_sq_add_norm_sq_sub_two_mul_norm_mul_norm_mul_cos_angle
-                    u.1 v.1
+                    u.val v.val
       _ = 2 - 2 * Real.cos θ := by rw [hu, hv]; ring
       _ = 4 * Real.sin (θ / 2) * Real.sin (θ / 2) := by
             rw [show θ = 2 * (θ / 2) by ring, Real.cos_two_mul]
@@ -1531,7 +1531,7 @@ private theorem angle_le_of_dist_le_half_eps
     {n : ℕ} {u v : SpherePoint n} {ε : ℝ}
     (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hdist : dist u v ≤ ε / 2) :
-    InnerProductGeometry.angle u.1 v.1 ≤ ε := by
+    InnerProductGeometry.angle u.val v.val ≤ ε := by
   by_contra hgt
   have : ε / 2 < dist u v :=
     half_eps_lt_dist_of_angle_gt hε0 hε1 (lt_of_not_ge hgt)
@@ -1550,26 +1550,26 @@ private theorem spherePoint_finset_card_le_of_separated
   let ρ : ℝ := 1 + ε / 4
   have hδ_pos : 0 < δ := by positivity
   have hρ_pos : 0 < ρ := by positivity
-  set A : Set E := ⋃ c ∈ s, Metric.ball (c.1 : E) δ with hA
+  set A : Set E := ⋃ c ∈ s, Metric.ball (c.val : E) δ with hA
   have hdisj :
       Set.Pairwise (s : Set (SpherePoint n))
-        (fun c d => Disjoint (Metric.ball (c.1 : E) δ) (Metric.ball (d.1 : E) δ)) := by
+        (fun c d => Disjoint (Metric.ball (c.val : E) δ) (Metric.ball (d.val : E) δ)) := by
     intro c hc d hd hcd
     apply ball_disjoint_ball
     have hdist : ε / 2 < dist c d := hsep c hc d hd hcd
     have hdelta : δ + δ = ε / 2 := by
       simp [δ]
       ring
-    change δ + δ ≤ dist c.1 d.1
+    change δ + δ ≤ dist c.val d.val
     simpa [hdelta, Subtype.dist_eq, dist_eq_norm] using hdist.le
   have hA_subset : A ⊆ Metric.ball (0 : E) ρ := by
     refine iUnion₂_subset fun x hx => ?_
     apply ball_subset_ball'
-    have hxnorm : dist x.1 0 ≤ 1 := by
+    have hxnorm : dist x.val 0 ≤ 1 := by
       rw [dist_eq_norm, sub_zero]
       exact (norm_spherePoint' x).le
     calc
-      δ + dist x.1 0 ≤ δ + 1 := by
+      δ + dist x.val 0 ≤ δ + 1 := by
         linarith
       _ ≤ ρ := by
         dsimp [δ, ρ]
@@ -1578,14 +1578,14 @@ private theorem spherePoint_finset_card_le_of_separated
       (s.card : ℝ≥0∞) * ENNReal.ofReal (δ ^ n) * μ (Metric.ball 0 1) ≤
         ENNReal.ofReal (ρ ^ n) * μ (Metric.ball 0 1) := by
     have hsum :
-        ∑ x ∈ s, μ (Metric.ball (x.1 : E) δ) =
+        ∑ x ∈ s, μ (Metric.ball (x.val : E) δ) =
           (s.card : ℝ≥0∞) * ENNReal.ofReal (δ ^ n) * μ (Metric.ball (0 : E) 1) := by
       calc
-        ∑ x ∈ s, μ (Metric.ball (x.1 : E) δ)
+        ∑ x ∈ s, μ (Metric.ball (x.val : E) δ)
             = ∑ x ∈ s, ENNReal.ofReal (δ ^ n) * μ (Metric.ball (0 : E) 1) := by
                 refine Finset.sum_congr rfl ?_
                 intro x hx
-                simpa [E] using (μ.addHaar_ball_of_pos (x.1 : E) hδ_pos)
+                simpa [E] using (μ.addHaar_ball_of_pos (x.val : E) hδ_pos)
         _ = (s.card : ℝ≥0∞) * (ENNReal.ofReal (δ ^ n) * μ (Metric.ball (0 : E) 1)) := by
               simp [Finset.sum_const, nsmul_eq_mul]
         _ = (s.card : ℝ≥0∞) * ENNReal.ofReal (δ ^ n) * μ (Metric.ball (0 : E) 1) := by
@@ -1631,7 +1631,7 @@ private theorem spherePoint_finset_card_le_of_separated
 private theorem exists_finset_card_le_and_angle_cover
     (n : ℕ) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ N : Finset (SpherePoint n),
-      (∀ u : SpherePoint n, ∃ v ∈ N, InnerProductGeometry.angle u.1 v.1 ≤ ε) ∧
+      (∀ u : SpherePoint n, ∃ v ∈ N, InnerProductGeometry.angle u.val v.val ≤ ε) ∧
       (N.card : ℝ) ≤ (5 / ε) ^ n := by
   let r : ℝ≥0 := ⟨ε / 4, by positivity⟩
   have hr_ne : r ≠ 0 := by
@@ -1700,7 +1700,7 @@ private theorem exists_finset_card_le_and_angle_cover
 /-- A finite set of centers whose spherical caps of angular radius `theta` cover
 the whole unit sphere in `ℝ^n`. -/
 private def SphericalCapCover (n : ℕ) (theta : ℝ) (C : Finset (SpherePoint n)) : Prop :=
-  ∀ u : SpherePoint n, ∃ c ∈ C, InnerProductGeometry.angle u.1 c.1 ≤ theta
+  ∀ u : SpherePoint n, ∃ c ∈ C, InnerProductGeometry.angle u.val c.val ≤ theta
 
 
 /-- A finite cap cover has total cap measure at least one. -/
@@ -1851,7 +1851,7 @@ private theorem eventually_pow_mul_exp_neg_pow_lt_one
   have hAexp : A ^ n = Real.exp ((n : ℝ) * Real.log A) := by
     calc
       A ^ n = (Real.exp (Real.log A)) ^ n := by rw [Real.exp_log (lt_trans zero_lt_one hA)]
-      _ = Real.exp ((n : ℝ) * Real.log A) := by rw [← Real.exp_nat_mul]
+      _ = Real.exp ((n : ℝ) * Real.log A) := by rw [← Real.exp_natCast_mul]
   calc
     A ^ n * Real.exp (-c * γ ^ n)
       = Real.exp ((n : ℝ) * Real.log A) * Real.exp (-c * γ ^ n) := by rw [hAexp]
@@ -1978,7 +1978,7 @@ private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
   let Nnet : Finset (SpherePoint n) :=
     Classical.choose (exists_finset_card_le_and_angle_cover n hε_pos hε_le_one)
   have hNnet_cover :
-      ∀ u : SpherePoint n, ∃ v ∈ Nnet, InnerProductGeometry.angle u.1 v.1 ≤ ε := by
+      ∀ u : SpherePoint n, ∃ v ∈ Nnet, InnerProductGeometry.angle u.val v.val ≤ ε := by
     exact (Classical.choose_spec (exists_finset_card_le_and_angle_cover n hε_pos hε_le_one)).1
   have hNnet_card : (Nnet.card : ℝ) ≤ (5 / ε) ^ n := by
     exact (Classical.choose_spec (exists_finset_card_le_and_angle_cover n hε_pos hε_le_one)).2
@@ -2099,13 +2099,14 @@ private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
     rcases hnet_hit v hv with ⟨i, hi⟩
     have hci : ω i ∈ C := by
       exact Finset.mem_image.mpr ⟨i, by simp, rfl⟩
-    have hvu : InnerProductGeometry.angle v.1 (ω i).1 ≤ a := by
+    have hvu : InnerProductGeometry.angle v.val (ω i).val ≤ a := by
       simpa [InnerProductGeometry.angle_comm] using hi
-    have huc : InnerProductGeometry.angle u.1 (ω i).1 ≤ theta := by
+    have huc : InnerProductGeometry.angle u.val (ω i).val ≤ theta := by
       calc
-        InnerProductGeometry.angle u.1 (ω i).1
-          ≤ InnerProductGeometry.angle u.1 v.1 + InnerProductGeometry.angle v.1 (ω i).1 := by
-              exact InnerProductGeometry.angle_le_angle_add_angle u.1 v.1 (ω i).1
+        InnerProductGeometry.angle u.val (ω i).val
+          ≤ InnerProductGeometry.angle u.val v.val
+            + InnerProductGeometry.angle v.val (ω i).val := by
+              exact InnerProductGeometry.angle_le_angle_add_angle u.val v.val (ω i).val
         _ ≤ ε + a := by gcongr
         _ = theta := by
               dsimp [a]
@@ -2132,18 +2133,18 @@ private theorem coe_capRadius (h0 : 0 ≤ θ) (hpi : θ ≤ π) :
 the condition that every point lies within angle `θ` of a centre. -/
 private theorem isCover_iff_angle (h0 : 0 ≤ θ) (hpi : θ ≤ π) (C : Set (SpherePoint n)) :
     Metric.IsCover (Real.toNNReal (2 * Real.sin (θ / 2))) (Set.univ : Set (SpherePoint n)) C
-      ↔ ∀ u : SpherePoint n, ∃ c ∈ C, InnerProductGeometry.angle u.1 c.1 ≤ θ := by
+      ↔ ∀ u : SpherePoint n, ∃ c ∈ C, InnerProductGeometry.angle u.val c.val ≤ θ := by
   have hrad_nonneg : (0 : ℝ) ≤ 2 * Real.sin (θ / 2) := by
     have : 0 ≤ Real.sin (θ / 2) :=
       Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
     linarith
   have hedist : ∀ u c : SpherePoint n,
       edist u c ≤ (Real.toNNReal (2 * Real.sin (θ / 2)) : ℝ≥0∞)
-        ↔ InnerProductGeometry.angle u.1 c.1 ≤ θ := by
+        ↔ InnerProductGeometry.angle u.val c.val ≤ θ := by
     intro u c
     rw [edist_dist, ENNReal.coe_nnreal_eq, coe_capRadius h0 hpi,
       ENNReal.ofReal_le_ofReal_iff hrad_nonneg]
-    rw [show dist u c = dist u.1 c.1 from rfl]
+    rw [show dist u c = dist u.val c.val from rfl]
     exact (angle_le_iff_dist_le (norm_spherePoint' u) (norm_spherePoint' c) h0 hpi).symm
   constructor
   · intro hC u
@@ -2156,7 +2157,7 @@ private theorem isCover_iff_angle (h0 : 0 ≤ θ) (hpi : θ ≤ π) (C : Set (Sp
 /-- A finite angular cover bounds the covering number. -/
 private theorem coveringNumber_le_of_angle_cover (h0 : 0 ≤ θ) (hpi : θ ≤ π)
     {C : Finset (SpherePoint n)}
-    (hC : ∀ u : SpherePoint n, ∃ c ∈ C, InnerProductGeometry.angle u.1 c.1 ≤ θ) :
+    (hC : ∀ u : SpherePoint n, ∃ c ∈ C, InnerProductGeometry.angle u.val c.val ≤ θ) :
     Metric.coveringNumber (Real.toNNReal (2 * Real.sin (θ / 2)))
         (Set.univ : Set (SpherePoint n)) ≤ (C.card : ℕ∞) := by
   have hcov : Metric.IsCover (Real.toNNReal (2 * Real.sin (θ / 2)))
@@ -2205,7 +2206,7 @@ private theorem one_le_coveringNumber_mul_capMeasure (hn : 2 ≤ n) (hθ0 : 0 < 
   obtain ⟨C, hCsub, hCfin, hCcover, hCcard⟩ :=
     Metric.exists_set_encard_eq_coveringNumber (A := (Set.univ : Set (SpherePoint n))) hne
   have hangle : ∀ u : SpherePoint n, ∃ c ∈ hCfin.toFinset,
-      InnerProductGeometry.angle u.1 c.1 ≤ θ := by
+      InnerProductGeometry.angle u.val c.val ≤ θ := by
     intro u
     obtain ⟨c, hc, hangle⟩ := (isCover_iff_angle hθ0.le hθpi C).1 hCcover u
     exact ⟨c, hCfin.mem_toFinset.2 hc, hangle⟩
@@ -2350,7 +2351,7 @@ private theorem eventually_log_capCoveringNumber_le (hθ0 : 0 < θ) (hθ : θ < 
     refine le_trans ?_ hfloor
     exact_mod_cast le_trans hNle hCcard
   have hlog := Real.log_le_log hNposR hle
-  rw [← Real.exp_nat_mul, Real.log_exp] at hlog
+  rw [← Real.exp_natCast_mul, Real.log_exp] at hlog
   rw [div_le_iff₀ hnR]
   linarith [hlog]
 
@@ -2366,7 +2367,7 @@ its own right, agrees with the covering number of the sphere as a subset of `ℝ
 private theorem coveringNumber_sphere_eq (n : ℕ) (ε : ℝ≥0) :
     Metric.coveringNumber ε (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)
       = Metric.coveringNumber ε (Set.univ : Set (SpherePoint n)) := by
-  have h := (isometry_subtype_coe
+  have h := (isometry_subtypeVal
       (s := Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)).coveringNumber_image
       (ε := ε) (A := (Set.univ : Set (SpherePoint n)))
   rwa [Set.image_univ, Subtype.range_coe] at h

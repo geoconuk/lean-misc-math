@@ -83,7 +83,7 @@ theorem exists_countable_dense_unitBall :
     TopologicalSpace.exists_countable_dense (Metric.closedBall (0 : C(Fin n → I, ℝ)) 1)
   refine ⟨Subtype.val '' t, htc.image _, ?_, ?_⟩
   · rintro h ⟨y, -, rfl⟩
-    exact mem_closedBall_zero_iff.mp y.2
+    exact mem_closedBall_zero_iff.mp y.property
   · intro f hf r hr
     have hfmem : f ∈ Metric.closedBall (0 : C(Fin n → I, ℝ)) 1 := mem_closedBall_zero_iff.mpr hf
     obtain ⟨y, hy, hyt⟩ := Metric.dense_iff.mp htd ⟨f, hfmem⟩ r hr

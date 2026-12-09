@@ -82,10 +82,10 @@ theorem abs_approximant_sub_lt (φ : Fin m → Inner) {N M : ℕ} (hN : 0 < N) (
   have hm1 : (1 : ℝ) ≤ m := one_le_cast_of_fin q
   have hMR : (0 : ℝ) < M := by exact_mod_cast hM
   set u : ℝ := N * t with hu
-  have hu0 : 0 ≤ u := mul_nonneg hNR.le t.2.1
+  have hu0 : 0 ≤ u := mul_nonneg hNR.le t.property.1
   have huN : u ≤ N := by
     rw [hu]
-    exact mul_le_of_le_one_right hNR.le t.2.2
+    exact mul_le_of_le_one_right hNR.le t.property.2
   -- The modulus bound is monotone in the cast-free form `m / N < η`, and `(m - 1) / N < η`.
   have hm1N : ((m : ℝ) - 1) / N < η := by
     refine lt_of_le_of_lt ?_ hNη
@@ -121,7 +121,7 @@ theorem abs_approximant_sub_lt (φ : Fin m → Inner) {N M : ℕ} (hN : 0 < N) (
     -- The clamped endpoint of cell `j + 1` is at or above `t`, and within `m / N` of it.
     have hend' : (t : ℝ) ≤ cellEnd N q (j + 1) := by
       rw [coe_cellEnd, cellRight_succ]
-      refine le_min t.2.2 ?_
+      refine le_min t.property.2 ?_
       rw [le_div_iff₀ hNR]
       linarith
     have hhigh : |(cellEnd N q (j + 1) : ℝ) - t| < η := by
@@ -148,7 +148,7 @@ theorem abs_approximant_sub_lt (φ : Fin m → Inner) {N M : ℕ} (hN : 0 < N) (
     -- The clamped endpoint of the cell is at or above `t`, and within `(m - 1) / N` of it.
     have hend : (t : ℝ) ≤ cellEnd N q j := by
       rw [coe_cellEnd]
-      refine le_min t.2.2 ?_
+      refine le_min t.property.2 ?_
       rw [le_div_iff₀ hNR]
       linarith [hj.2]
     have hclose : |(cellEnd N q j : ℝ) - t| < η := by

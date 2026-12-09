@@ -22,11 +22,12 @@ scope = "leanprover-community"
 # submitted toolchain to be v4.35.0-rc2 or later, and `lean-toolchain` must be exactly the
 # toolchain of the pinned Mathlib revision. Palomar also requires that revision to be an
 # ancestor of Mathlib's canonical `master` or to be named by one of its release tags, `vX.Y.Z`
-# or `vX.Y.Z-rcN`; any other commit is rejected before anything is compiled. `v4.35.0-rc3` is
-# both. A patch release, cut on a release branch, qualifies only through its tag, which Palomar
+# or `vX.Y.Z-rcN`; any other commit is rejected before anything is compiled. `v4.37.0-rc2` is
+# a release tag. It is also in Palomar's rendering window, and its con-ron and con-leche are the
+# ones Palomar runs (see Palomar/README.md); stable `v4.36.0` would render but not match those. A patch release, cut on a release branch, qualifies only through its tag, which Palomar
 # has accepted since 2026-09-14: a submission pinned to v4.33.1 before then was rejected. See
 # Palomar/README.md.
-rev = "v4.35.0-rc3"
+rev = "v4.37.0-rc2"
 
 [[lean_lib]]
 name = "MiscMath"

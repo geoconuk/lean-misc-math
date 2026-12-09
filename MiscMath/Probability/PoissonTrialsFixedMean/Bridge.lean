@@ -74,7 +74,7 @@ variable {ι : Type*} [DecidableEq ι]
 
 /-- The success indicator of a subset, as a point of `{x // x ∈ s} → Bool`. -/
 private def toBoolFun (s : Finset ι) (A : Finset ι) : {x // x ∈ s} → Bool :=
-  fun z => decide (z.1 ∈ A)
+  fun z => decide (z.val ∈ A)
 
 /-- The set of successes of a point of `{x // x ∈ s} → Bool`, as a `Finset ι`. -/
 private def ofBoolFun (s : Finset ι) (ω : {x // x ∈ s} → Bool) : Finset ι :=
@@ -108,7 +108,7 @@ private lemma ofBoolFun_subset {s : Finset ι} (ω : {x // x ∈ s} → Bool) : 
   intro x hx
   simp only [ofBoolFun, Finset.mem_image, Finset.mem_filter] at hx
   obtain ⟨z, -, rfl⟩ := hx
-  exact z.2
+  exact z.property
 
 private lemma card_filter_toBoolFun {s A : Finset ι} (hA : A ⊆ s) :
     (Finset.univ.filter (fun z : {x // x ∈ s} => toBoolFun s A z = true)).card = A.card := by
@@ -138,7 +138,7 @@ theorem bernExp_eq_integral_pi_bernoulliMeasure {s : Finset ι} {p : ι → ℝ}
                 ⟨p z.1, h0 z.1 z.2, h1 z.1 z.2⟩) := by
   classical
   set q : {x // x ∈ s} → unitInterval :=
-    fun z => ⟨p z.1, h0 z.1 z.2, h1 z.1 z.2⟩ with hqdef
+    fun z => ⟨p z.val, h0 z.val z.property, h1 z.val z.property⟩ with hqdef
   set μ : Measure ({x // x ∈ s} → Bool) :=
     MeasureTheory.Measure.pi fun z => ProbabilityTheory.bernoulliMeasure true false (q z) with hμ
   have hwt : ∀ A ⊆ s, μ.real {toBoolFun s A} = bernWt s p A := by
@@ -148,9 +148,9 @@ theorem bernExp_eq_integral_pi_bernoulliMeasure {s : Finset ι} {p : ι → ℝ}
     rw [measureReal_def, hsingle, hμ, MeasureTheory.Measure.pi_pi, ENNReal.toReal_prod]
     have hterm : ∀ z : {x // x ∈ s},
         ((ProbabilityTheory.bernoulliMeasure true false (q z)) {toBoolFun s A z}).toReal
-          = if z.1 ∈ A then p z.1 else 1 - p z.1 := by
+          = if z.val ∈ A then p z.val else 1 - p z.val := by
       intro z
-      by_cases hz : z.1 ∈ A
+      by_cases hz : z.val ∈ A
       · have hb : toBoolFun s A z = true := by simp [toBoolFun, hz]
         rw [hb, ite_eq_left hz, ← measureReal_def,
           ProbabilityTheory.bernoulliMeasure_real_apply_of_mem_of_notMem (q z)

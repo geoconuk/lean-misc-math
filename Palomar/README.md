@@ -187,8 +187,9 @@ The tags have qualified since 2026-09-14
 then only an ancestor of `master` did. That cost submission `eic7zf34a9x8` on 2026-09-07, which
 was pinned to `v4.33.1` after a bump to the newest stable tag: a patch release carries commits
 master has never seen, and `v4.33.1` diverged from master by one. The pin went back to
-`v4.33.0`; since 2026-09-28 it has been on the release candidate `v4.35.0-rc3`, because Palomar
-now requires Lean v4.35.0-rc2 or later, and `lakefile.toml` says why.
+`v4.33.0`; on 2026-09-28 it moved to the release candidate `v4.35.0-rc3`, because Palomar
+requires Lean v4.35.0-rc2 or later, and since 2026-12-09 it has been on `v4.37.0-rc2`;
+`lakefile.toml` says why.
 
 A pin to any other commit must be an ancestor of `master`. To check one before relying on it:
 
@@ -212,9 +213,11 @@ version of an existing entry, though not to versions already registered:
   not the same as rendering reliably: since 2026-12-05 Palomar guarantees its fixes to the
   rendered Challenge page only on the Lean versions in a support window, listed in
   `verso-toolchains.json` in the same repository (on 2026-12-09: `v4.35.0`, `v4.36.0`,
-  `v4.37.0-rc1`, `v4.37.0-rc2`). `v4.35.0-rc3` is outside it, so it renders on a best-effort
-  basis, and a render that stops on a known bug fails the submission. Move into the window
-  before the next submission.
+  `v4.37.0-rc1`, `v4.37.0-rc2`). A version outside it renders on a best-effort basis, and a
+  render that stops on a known bug fails the submission. `v4.35.0-rc3` was outside it, so on
+  2026-12-09 this repository moved to `v4.37.0-rc2`, which is inside it and whose con-ron and
+  con-leche are the ones Palomar runs. Check the window again before each submission: it moves
+  as Lean, Mathlib and Tau Ceti release.
 - **The module system.** Since 2026-09-28 every `.lean` file in the submitted repository must
   have at most 10,000 lines and, unless it is a `lakefile.lean`, begin with the `module` header —
   every file, not only the Challenge and the Solution, so `Target/`, `docs/` and the other
@@ -244,7 +247,11 @@ older than `v4.37.0-rc2` it does not use the checkers that toolchain bundles: si
 runs con-ron and con-leche from the `v4.37.0-rc2` release, pinned by hash in
 `checker-revisions.json` in
 [PalomarSubmission](https://github.com/PalomarRegistry/PalomarSubmission). A local run on an
-older toolchain is therefore a close replica, not the same check.
+older toolchain is therefore a close replica, not the same check. This repository is on
+`v4.37.0-rc2`, so a local run uses the checkers of the release Palomar runs. They are the same
+binaries only on x86-64 Linux, the build Palomar uses (for older toolchains,
+`checker-revisions.json` records that build's hashes). On 2026-12-09 the machine this repository
+is worked on was ARM Linux, whose build of the same release hashes differently.
 
 ## Submitting
 

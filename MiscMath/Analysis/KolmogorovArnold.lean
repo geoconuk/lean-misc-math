@@ -254,9 +254,9 @@ theorem kolmogorov_arnold_lorentz_sprecher (n : ℕ) :
     fun q => (ψ q).extend_strictMono (hψ q), fun f hf => ?_⟩
   -- Restrict `f` to the cube, as a continuous map on `Fin n → I`.
   have hcoe : Continuous fun x : Fin n → I => fun p => (x p : ℝ) :=
-    continuous_pi fun p => continuous_subtype_val.comp (continuous_apply p)
+    continuous_pi fun p => continuous_subtypeVal.comp (continuous_apply p)
   have hmaps : ∀ x : Fin n → I, (fun p => (x p : ℝ)) ∈ Icc (0 : Fin n → ℝ) 1 :=
-    fun x => ⟨fun p => (x p).2.1, fun p => (x p).2.2⟩
+    fun x => ⟨fun p => (x p).property.1, fun p => (x p).property.2⟩
   obtain ⟨g, hg⟩ := hrep ⟨fun x => f fun p => (x p : ℝ), hf.comp_continuous hcoe hmaps⟩
   refine ⟨g, g.continuous, fun x hx => ?_⟩
   have := hg fun p => ⟨x p, hx.1 p, hx.2 p⟩
@@ -319,10 +319,10 @@ example :
   -- Clamp into the cube, so that `f ∘ clamp` is continuous on all of `ℝ`.
   set c : ℝ → (Fin 1 → ℝ) := fun t _ => (projIcc (0 : ℝ) 1 zero_le_one t : ℝ) with hc
   have hc_cont : Continuous c :=
-    continuous_pi fun _ => continuous_subtype_val.comp continuous_projIcc
+    continuous_pi fun _ => continuous_subtypeVal.comp continuous_projIcc
   have hc_maps : ∀ t, c t ∈ Icc (0 : Fin 1 → ℝ) 1 := fun t =>
-    ⟨fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).2.1,
-     fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).2.2⟩
+    ⟨fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).property.1,
+     fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).property.2⟩
   refine ⟨fun t => f (c t) / 3, (hf.comp_continuous hc_cont hc_maps).div_const 3, ?_⟩
   intro x hx
   have hx0 : x 0 ∈ Icc (0 : ℝ) 1 := ⟨hx.1 0, hx.2 0⟩
@@ -378,10 +378,10 @@ example : ∃ φ : Fin 3 → Fin 1 → ℝ → ℝ,
   · intro f hf
     set c : ℝ → (Fin 1 → ℝ) := fun t _ => (projIcc (0 : ℝ) 1 zero_le_one t : ℝ) with hc
     have hc_cont : Continuous c :=
-      continuous_pi fun _ => continuous_subtype_val.comp continuous_projIcc
+      continuous_pi fun _ => continuous_subtypeVal.comp continuous_projIcc
     have hc_maps : ∀ t, c t ∈ Icc (0 : Fin 1 → ℝ) 1 := fun t =>
-      ⟨fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).2.1,
-       fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).2.2⟩
+      ⟨fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).property.1,
+       fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).property.2⟩
     refine ⟨fun q t => if q = 0 then f (c t) else 0, ?_, ?_⟩
     · intro q
       by_cases hq : q = 0
@@ -430,10 +430,10 @@ example : ∃ φ : Fin 3 → Fin 1 → ℝ → ℝ,
   · intro f hf
     set c : ℝ → (Fin 1 → ℝ) := fun t _ => (projIcc (0 : ℝ) 1 zero_le_one t : ℝ) with hc
     have hc_cont : Continuous c :=
-      continuous_pi fun _ => continuous_subtype_val.comp continuous_projIcc
+      continuous_pi fun _ => continuous_subtypeVal.comp continuous_projIcc
     have hc_maps : ∀ t, c t ∈ Icc (0 : Fin 1 → ℝ) 1 := fun t =>
-      ⟨fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).2.1,
-       fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).2.2⟩
+      ⟨fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).property.1,
+       fun _ => (projIcc (0 : ℝ) 1 zero_le_one t).property.2⟩
     -- `Φ t = (f(clamp t) − f(0)/3) / 2`; on the cube `2Φ(x₀) + Φ(0) = f(x) − f(0)/3 + f(0)/3`.
     set f0 : ℝ := f (fun _ => 0) with hf0
     refine ⟨fun t => (f (c t) - f0 / 3) / 2, ?_, ?_⟩

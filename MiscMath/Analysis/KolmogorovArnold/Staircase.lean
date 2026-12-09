@@ -110,7 +110,7 @@ theorem stair_mem_Icc_of_gap (q : Fin m) {c : ℕ → ℝ} (hc : Monotone c) {J 
 /-- The staircase rescaled to `I`: `t ↦ stair q c J (N t)`, as an inner function. -/
 def stairInner (N : ℕ) (q : Fin m) {c : ℕ → ℝ} (hc : Monotone c) (J : ℕ) : Inner :=
   ⟨⟨fun t => stair q c J (N * t),
-    (continuous_stair q c J).comp (continuous_const.mul continuous_subtype_val)⟩,
+    (continuous_stair q c J).comp (continuous_const.mul continuous_subtypeVal)⟩,
    fun _ _ hab => monotone_stair q hc J
     (mul_le_mul_of_nonneg_left (Subtype.coe_le_coe.mpr hab) (Nat.cast_nonneg N))⟩
 

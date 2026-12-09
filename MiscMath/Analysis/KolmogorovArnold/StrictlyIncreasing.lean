@@ -82,8 +82,8 @@ theorem mem_sepSet {a b : I} {φ : Inner} : φ ∈ sepSet a b ↔ (φ : C(I, ℝ
   Iff.rfl
 
 theorem isOpen_sepSet (a b : I) : IsOpen (sepSet a b) :=
-  isOpen_lt ((continuous_eval_const a).comp continuous_subtype_val)
-    ((continuous_eval_const b).comp continuous_subtype_val)
+  isOpen_lt ((continuous_eval_const a).comp continuous_subtypeVal)
+    ((continuous_eval_const b).comp continuous_subtypeVal)
 
 /-- For `a < b`, the separating set is dense: `φ + (r/2) • id` is monotone, within `r` of `φ`,
 and separates. -/

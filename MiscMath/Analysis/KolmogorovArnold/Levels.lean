@@ -166,7 +166,7 @@ theorem level_injective (φ : Fin m → Inner) (N : ℕ) {M : ℕ} (hM : 0 < M) 
   have hMQ : (M : ℚ) ≠ 0 := by exact_mod_cast hM.ne'
   have hnum : levelNum φ N M q j = levelNum φ N M q' j' := by
     unfold level at h
-    exact_mod_cast (div_left_inj' hMQ).mp h
+    exact_mod_cast (div_left_inj₀ hMQ).mp h
   have hq : q = q' := by
     apply Fin.ext
     have h1 := levelNum_emod φ N M q j

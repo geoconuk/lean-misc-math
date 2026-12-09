@@ -99,7 +99,7 @@ def innerSum (lam : Fin n → ℝ) (ψ : InnerTuple n) (q : Fin (2 * n + 1)) : C
 
 @[simp] theorem innerSum_apply (lam : Fin n → ℝ) (ψ : InnerTuple n) (q : Fin (2 * n + 1))
     (x : Fin n → I) : innerSum lam ψ q x = ∑ p, lam p * (ψ q : C(I, ℝ)) (x p) := by
-  simp [innerSum, ContinuousMap.sum_apply]
+  simp [innerSum]
 
 /-- The inner sums depend continuously on the tuple of inner functions. -/
 theorem continuous_innerSum (lam : Fin n → ℝ) (q : Fin (2 * n + 1)) :
@@ -107,17 +107,17 @@ theorem continuous_innerSum (lam : Fin n → ℝ) (q : Fin (2 * n + 1)) :
   unfold innerSum
   refine continuous_finsetSum _ fun p _ => Continuous.const_smul ?_ (lam p)
   exact (ContinuousMap.continuous_precomp (proj p)).comp
-    (continuous_subtype_val.comp (continuous_apply q))
+    (continuous_subtypeVal.comp (continuous_apply q))
 
 /-- The superposition `g ↦ ∑_q g ∘ y_q` as a linear map. -/
 def superposeₗ (lam : Fin n → ℝ) (ψ : InnerTuple n) : (ℝ →ᵇ ℝ) →ₗ[ℝ] C(Fin n → I, ℝ) where
   toFun g := ∑ q, g.toContinuousMap.comp (innerSum lam ψ q)
   map_add' g₁ g₂ := by
     ext x
-    simp [ContinuousMap.sum_apply, Finset.sum_add_distrib]
+    simp [Finset.sum_add_distrib]
   map_smul' c g := by
     ext x
-    simp [ContinuousMap.sum_apply, Finset.mul_sum]
+    simp [Finset.mul_sum]
 
 theorem norm_superposeₗ_le (lam : Fin n → ℝ) (ψ : InnerTuple n) (g : ℝ →ᵇ ℝ) :
     ‖superposeₗ lam ψ g‖ ≤ (2 * n + 1) * ‖g‖ := by
@@ -140,7 +140,7 @@ theorem superpose_eq_sum (lam : Fin n → ℝ) (ψ : InnerTuple n) (g : ℝ →�
 
 @[simp] theorem superpose_apply (lam : Fin n → ℝ) (ψ : InnerTuple n) (g : ℝ →ᵇ ℝ)
     (x : Fin n → I) : superpose lam ψ g x = ∑ q, g (innerSum lam ψ q x) := by
-  simp [superpose_eq_sum, ContinuousMap.sum_apply]
+  simp [superpose_eq_sum]
 
 theorem norm_superpose_le (lam : Fin n → ℝ) (ψ : InnerTuple n) (g : ℝ →ᵇ ℝ) :
     ‖superpose lam ψ g‖ ≤ (2 * n + 1) * ‖g‖ :=

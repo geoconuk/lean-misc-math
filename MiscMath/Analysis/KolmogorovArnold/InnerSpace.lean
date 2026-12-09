@@ -64,13 +64,13 @@ abbrev InnerTuple (n : ℕ) : Type := Fin (2 * n + 1) → Inner
 namespace Inner
 
 /-- An inner function is monotone. -/
-theorem monotone (φ : Inner) : Monotone (φ : C(I, ℝ)) := φ.2
+theorem monotone (φ : Inner) : Monotone (φ : C(I, ℝ)) := φ.property
 
 /-- An inner function is continuous. -/
 theorem continuous (φ : Inner) : Continuous (φ : C(I, ℝ)) := (φ : C(I, ℝ)).continuous
 
 /-- The identity `t ↦ t` as an inner function. -/
-def id : Inner := ⟨⟨Subtype.val, continuous_subtype_val⟩, fun _ _ h => h⟩
+def id : Inner := ⟨⟨Subtype.val, continuous_subtypeVal⟩, fun _ _ h => h⟩
 
 @[simp] theorem coe_id_apply (t : I) : (id : C(I, ℝ)) t = t := rfl
 
@@ -79,7 +79,7 @@ instance : Nonempty Inner := ⟨id⟩
 /-- Adding a non-negative multiple of the identity to an inner function. -/
 def addSmulId (φ : Inner) (c : ℝ) (hc : 0 ≤ c) : Inner :=
   ⟨(φ : C(I, ℝ)) + c • (id : C(I, ℝ)), fun a b hab => by
-    simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, coe_id_apply, smul_eq_mul]
+    simp only [_root_.add_apply, _root_.smul_apply, coe_id_apply, smul_eq_mul]
     exact add_le_add (φ.monotone hab) (mul_le_mul_of_nonneg_left (Subtype.coe_le_coe.mpr hab) hc)⟩
 
 @[simp] theorem addSmulId_apply (φ : Inner) (c : ℝ) (hc : 0 ≤ c) (t : I) :
@@ -90,8 +90,9 @@ def addSmulId (φ : Inner) (c : ℝ) (hc : 0 ≤ c) : Inner :=
 theorem dist_addSmulId_le (φ : Inner) (c : ℝ) (hc : 0 ≤ c) : dist (addSmulId φ c hc) φ ≤ c := by
   rw [Subtype.dist_eq, ContinuousMap.dist_le hc]
   intro t
-  rw [addSmulId_apply, Real.dist_eq, add_sub_cancel_left, abs_of_nonneg (mul_nonneg hc t.2.1)]
-  exact mul_le_of_le_one_right hc t.2.2
+  rw [addSmulId_apply, Real.dist_eq, add_sub_cancel_left,
+    abs_of_nonneg (mul_nonneg hc t.property.1)]
+  exact mul_le_of_le_one_right hc t.property.2
 
 end Inner
 

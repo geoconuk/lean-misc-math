@@ -281,11 +281,11 @@ theorem dense_approxSet {lam : Fin n → ℝ} (hlam : LinearIndependent ℚ lam)
   -- The estimate, pointwise on the cube.
   rw [ContinuousMap.norm_lt_iff _ hθpos]
   intro x
-  rw [ContinuousMap.sub_apply, superpose_apply, Real.norm_eq_abs]
+  rw [_root_.sub_apply, superpose_apply, Real.norm_eq_abs]
   refine lt_of_le_of_lt ?_ hθ'
   set u : Fin n → ℝ := fun p => (N : ℝ) * x p with hu
-  have hu0 : ∀ p, 0 ≤ u p := fun p => mul_nonneg hNR.le (x p).2.1
-  have huN : ∀ p, u p ≤ N := fun p => mul_le_of_le_one_right hNR.le (x p).2.2
+  have hu0 : ∀ p, 0 ≤ u p := fun p => mul_nonneg hNR.le (x p).property.1
+  have huN : ∀ p, u p ≤ N := fun p => mul_le_of_le_one_right hNR.le (x p).property.2
   obtain ⟨S, hSred, hScard⟩ := exists_red_finset (m := 2 * n + 1) hu0
   -- On a red rank the summand is `δ · sign` for the red cube through `x`.
   have hred : ∀ q ∈ S, ∃ a : CubeIndex n N, x ∈ redCube N a ∧
@@ -384,8 +384,8 @@ sup norm `1` on the cube. -/
 example : ‖(⟨fun x : Fin 1 → I => (x 0 : ℝ), by fun_prop⟩ : C(Fin 1 → I, ℝ))‖ ≤ 1 := by
   rw [ContinuousMap.norm_le _ zero_le_one]
   intro x
-  rw [ContinuousMap.coe_mk, Real.norm_eq_abs, abs_of_nonneg (x 0).2.1]
-  exact (x 0).2.2
+  rw [ContinuousMap.coe_mk, Real.norm_eq_abs, abs_of_nonneg (x 0).property.1]
+  exact (x 0).property.2
 
 /-- At `n = 2` the threshold is Hedberg's `6/7`, and his `θ = 7/8` clears it. -/
 example : ((2 * 2 + 2 : ℝ) / (2 * 2 + 3)) = 6 / 7 ∧ (6 : ℝ) / 7 < 7 / 8 := by norm_num

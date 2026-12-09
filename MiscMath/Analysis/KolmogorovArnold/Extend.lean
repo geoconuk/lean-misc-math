@@ -49,7 +49,7 @@ theorem extend_of_mem (φ : Inner) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
 theorem continuous_extend (φ : Inner) : Continuous φ.extend := by
   unfold extend
   exact ((φ : C(I, ℝ)).continuous.comp continuous_projIcc).add
-    (continuous_id.sub (continuous_subtype_val.comp continuous_projIcc))
+    (continuous_id.sub (continuous_subtypeVal.comp continuous_projIcc))
 
 theorem extend_strictMono (φ : Inner) (hφ : StrictMono (φ : C(I, ℝ))) : StrictMono φ.extend := by
   intro a b hab
