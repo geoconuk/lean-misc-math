@@ -182,8 +182,8 @@ nothing is pinned separately; the head of the script says what that takes on tru
 
 ## House style
 
-Mathlib [naming](https://leanprover-community.github.io/contribute/naming.html) and
-[style](https://leanprover-community.github.io/contribute/style.html), aimed at but not
+Mathlib [naming](https://mathlib.org/contribute/naming.html) and
+[style](https://mathlib.org/contribute/style.html), aimed at but not
 enforced. Prefer the form an application will actually want, and ship both directions
 when they differ — a primality criterion is more useful than the existential it is
 contraposed from.

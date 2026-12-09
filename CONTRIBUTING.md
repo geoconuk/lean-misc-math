@@ -74,8 +74,8 @@ where a vacuous statement most often hides.
 
 ## Style
 
-Mathlib's [naming](https://leanprover-community.github.io/contribute/naming.html) and
-[style](https://leanprover-community.github.io/contribute/style.html) conventions, aimed
+Mathlib's [naming](https://mathlib.org/contribute/naming.html) and
+[style](https://mathlib.org/contribute/style.html) conventions, aimed
 at but not enforced. Prefer the shape an application will actually want — a primality
 criterion is more useful than the existential it is contraposed from, so ship both.
 
@@ -103,10 +103,12 @@ contributors against human-written roadmaps, so the contribution to make is a ro
 That is the right destination for general-purpose infrastructure, which does not belong here
 however cleanly it is stated.
 
-**[Lean Pool](https://github.com/Vilin97/lean-pool)**, if you have a complete, standalone
-formalisation project rather than a single result. It asks for a permissive licence, a
-warning-free build against current Mathlib that clears Mathlib's linters, and no `sorry` and
-no axioms beyond the three this repository already audits for.
+**[Lean Pool](https://github.com/LeanPool/lean-pool)**, if you have a complete, standalone
+formalisation project rather than a single result. It asks for a permissive licence (Apache-2.0
+or MIT), a warning-free build against current Mathlib and Tau Ceti that clears Mathlib's
+linters, and no `sorry` and no axioms beyond the three this repository already audits for. The
+one `sorry` it admits is in each project's `Challenge.lean`, which restates the project's main
+theorems outside its verified library.
 
 **[Prove2Me](https://prove2.me)**, if the result is one you want proved rather than one you
 have proved — a paper's theorems broken into a mission whose milestones other people's agents

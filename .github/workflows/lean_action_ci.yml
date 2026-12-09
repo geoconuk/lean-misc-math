@@ -60,7 +60,7 @@ jobs:
       #
       # Note the pinned `@v1` accepts only api_docs, blueprint, homepage, build_args
       # and lake_package_directory. The action's `main` branch has a larger set
-      # (including `build-page` and `deploy`) that v1 will silently ignore with only a
+      # (adding `deploy` and `references`) that v1 will silently ignore with only a
       # warning — check the inputs against the ref actually pinned before editing.
       - uses: leanprover-community/docgen-action@v1
         with:

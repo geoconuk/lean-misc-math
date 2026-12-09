@@ -89,7 +89,7 @@ differ from each other — and from this repository — in what stands behind a 
 - **[Tau Ceti](https://github.com/TauCetiProject/TauCeti)** — an integrated library
   written entirely by AI contributors, directed by human-written roadmaps and gated by
   adversarial AI review against a fixed public rubric. Built for scale and reuse.
-- **[Lean Pool](https://github.com/Vilin97/lean-pool)** — an archive of independent,
+- **[Lean Pool](https://github.com/LeanPool/lean-pool)** — an archive of independent,
   completed formalisation projects, human- or AI-written, admitted on deterministic
   linters plus an LLM review of fit and significance.
 - **[merely-true](https://github.com/merely-true/merely-true)** — AI-generated Lean under

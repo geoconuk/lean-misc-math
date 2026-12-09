@@ -1,10 +1,12 @@
 # Palomar submissions
 
 [Palomar](https://palomar-registry.org) is a registry of Lean-verified mathematics: it
-takes a repository at a pinned commit, checks the proofs with Lean's kernel and with the
-independent NanoDa kernel, has a language model assess whether the formal statement fairly
-represents the mathematical claim, and — if nothing blocks — publishes the exact statement
-and the review's comments.
+takes a repository at a pinned commit, checks the proofs with Lean's kernel and with an
+independent second kernel, has a language model assess whether the formal statement fairly
+represents the mathematical claim, and — if nothing blocks — publishes the exact statement and
+the review's comments. Since 2026-12-05 the second kernel is con-ron, with con-leche deciding
+where con-ron cannot, and NanoDa replays the proof as an advisory checker; before that NanoDa was
+the required second kernel. What each entry records is the run it had.
 
 This directory holds the per-submission files. Nothing here is part of the `MiscMath`
 library: no module under `MiscMath/` imports anything from `Palomar/`, and the three
@@ -16,7 +18,7 @@ weaken them.
 The point is not the listing. [README.md](../README.md) is explicit that the one thing
 this repository cannot guarantee is "that a statement means what its docstring says it
 means", and that a best-effort read by one person is not a review. Palomar's review is a
-second, independent read of exactly that, and NanoDa is a second, independent kernel where
+second, independent read of exactly that, and its second kernel is an independent check where
 the [axiom audit](../MiscMath/Meta/AxiomAudit.lean) trusts only Lean's. Both check
 something this repository currently takes on trust.
 
@@ -169,7 +171,7 @@ Palomar's `dependency-provenance` stage rejects a submission whose pinned Mathli
 is neither an ancestor of Mathlib's canonical `refs/heads/master` nor named by one of Mathlib's
 release tags, `vX.Y.Z` or `vX.Y.Z-rcN`. The rejection is `submission.invalid`, marked neither
 repairable nor retryable, and it lands *before* anything is compiled — no Comparator run, no
-NanoDa replay, nothing learned about the mathematics. The only remedy is a new commit and a
+second-kernel replay, nothing learned about the mathematics. The only remedy is a new commit and a
 new submission.
 
 A release tag is therefore a safe pin, wherever it was cut:
@@ -204,8 +206,15 @@ version of an existing entry, though not to versions already registered:
 - **The toolchain.** Since 2026-09-23 the submitted `lean-toolchain` must be
   `leanprover/lean4:v4.35.0-rc2` or later (`toolchains.json` in
   [PalomarSubmission](https://github.com/PalomarRegistry/PalomarSubmission)): from that release
-  the toolchain itself ships the Comparator, exporter and independent kernels that judge a
-  submission. This repository moved from `v4.33.0` to `v4.35.0-rc3` on 2026-09-28 to meet it.
+  the toolchain itself ships the Comparator and exporter that judge a submission; the second
+  kernel may come from a newer release, as described at the end of this section. This
+  repository moved from `v4.33.0` to `v4.35.0-rc3` on 2026-09-28 to meet it. Being accepted is
+  not the same as rendering reliably: since 2026-12-05 Palomar guarantees its fixes to the
+  rendered Challenge page only on the Lean versions in a support window, listed in
+  `verso-toolchains.json` in the same repository (on 2026-12-09: `v4.35.0`, `v4.36.0`,
+  `v4.37.0-rc1`, `v4.37.0-rc2`). `v4.35.0-rc3` is outside it, so it renders on a best-effort
+  basis, and a render that stops on a known bug fails the submission. Move into the window
+  before the next submission.
 - **The module system.** Since 2026-09-28 every `.lean` file in the submitted repository must
   have at most 10,000 lines and, unless it is a `lakefile.lean`, begin with the `module` header —
   every file, not only the Challenge and the Solution, so `Target/`, `docs/` and the other
@@ -221,15 +230,21 @@ fails if one is missing, and the audit self-test plants a private `sorry` to sho
 sees it.
 
 The same toolchain ships `lake comparator`, the Comparator Palomar runs. It needs the `bwrap`
-sandbox, which exists only on Linux; on macOS, and for code that is this repository's own, it can
-be run without it:
+sandbox, which exists only on Linux, where it runs as is:
 
 ```bash
-lake comparator --config Palomar/<Result>/comparator.json --paranoid --inadvisably-no-sandbox
+lake comparator --config Palomar/<Result>/comparator.json --paranoid
 ```
 
-`--paranoid` also runs every external checker the toolchain bundles — `leanchecker-paranoid`,
-`lean4lean`, NanoDa, con-leche and con-ron — where Palomar runs NanoDa and con-ron.
+On macOS, and for code that is this repository's own, it can be run without the sandbox by adding
+`--inadvisably-no-sandbox`. `--paranoid` also runs every external checker the toolchain bundles —
+`leanchecker-paranoid`, `lean4lean`, NanoDa, con-leche and con-ron. Palomar's own run differs in
+two ways. It runs con-ron, falling back to con-leche, with NanoDa advisory. And for a toolchain
+older than `v4.37.0-rc2` it does not use the checkers that toolchain bundles: since 2026-12-05 it
+runs con-ron and con-leche from the `v4.37.0-rc2` release, pinned by hash in
+`checker-revisions.json` in
+[PalomarSubmission](https://github.com/PalomarRegistry/PalomarSubmission). A local run on an
+older toolchain is therefore a close replica, not the same check.
 
 ## Submitting
 
