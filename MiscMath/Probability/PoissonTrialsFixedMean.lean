@@ -85,6 +85,7 @@ paper's Theorem 4 has three regimes and only two of them are below.
   the auxiliary quantity `Q(c,p) = max_{0 ≤ s ≤ c} ∑_{k ≤ c-s} C(n-s,k) a^k (1-a)^(n-s-k)`
   with `a = (np-s)/(n-s)`; equation (29), which locates the maximising `s`; and the
   *uniqueness* half of the attainment statement ("attained only if `p₁ = ⋯ = pₙ = p`").
+  A formalisation elsewhere appears to cover (25); see `## Relation to Mathlib`.
 
   The scope of what is missing is itself pinned down. Since `c` is an integer and the
   middle regime is an open interval of length `1`, it contains at most one integer
@@ -139,6 +140,27 @@ Four definitions are therefore introduced here — `bernWt`, `bernExp`, `tailLe`
   `Finset` sums, products and filters, and discharges those restatements by the proved
   theorems. So the headline statements can be read and checked without trusting any
   definition in this file.
+
+Outside Mathlib, as read on 2026-12-10, two developments since this file was published come
+close:
+
+* Tau Ceti now has the law itself: `TauCeti.Probability.poissonBinomialMeasure p`, a measure on
+  `ℕ` for `p : ι → unitInterval` over a finite type `ι`, with its distribution function, moments
+  and quantiles, from 2026-10-18. Its `hasLaw_card_filter_mem_pi` identifies it as the law of the
+  number of successes under a `Measure.pi` product, the role played here by
+  `bernExp_eq_integral_pi_bernoulliMeasure`. It has none of Hoeffding's 1956 comparisons. A
+  Palomar Challenge may import Tau Ceti, so the natural-form theorems could now be stated
+  through it; they are not.
+* `google-deepmind/formal-papers`, under
+  `PaperLib/Probability/Distributions/PoissonBinomialExtremal/`, public from 2026-12-04 and
+  stated through Tau Ceti's law, proves sharp lower bounds on `P[S ≤ k]` at a fixed mean, with
+  attainment. When the mean is at most `k` the bound is the binomial one: the first regime of
+  Theorem 4 here, Hoeffding's (26). When the mean is less than `k + 1` it is the minimum, over
+  `s`, of binomial tails with `s` trials set to `0`. Passing to the number of failures turns the
+  second into an upper bound on `P[S ≤ c]` for every `c` below the mean, the middle regime
+  included, which from the shape of the statements appears to be Hoeffding's (25), not
+  formalised here; the correspondence has not been checked in detail. It has nothing on
+  Theorem 3 or Corollary 2.1.
 
 ## Provenance
 

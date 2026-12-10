@@ -220,9 +220,29 @@ the clause that is stronger than the five primaries' stated theorems.
 
 Nothing in Mathlib states or approaches this theorem. The statements use only `Continuous`,
 `ContinuousOn`, `StrictMono`, `Monotone`, `Set.Icc` on `Fin n → ℝ`, and finite sums, so a
-Palomar Challenge can restate them from Mathlib alone. The only other public Lean artefact
-known to us is the statement, without proof, of the weaker `∀ f, ∃ g φ` form in
-`leanprover/lean-eval`.
+Palomar Challenge can restate them from Mathlib alone.
+
+Outside Mathlib, three proved Lean formalisations have appeared since this one was published on
+2026-09-11. None is in Mathlib or Tau Ceti. As read on 2026-12-10:
+
+* `google-deepmind/formal-papers`, under `PaperLib/Analysis/Approximation/
+  KolmogorovSuperposition/`, public from 2026-12-04, also by Kahane's Baire-category argument.
+  Its `kolmogorov_superposition_unitCube` has the Lorentz–Sprecher shape for `n ≥ 1`: one outer
+  function, and inner functions `μ_p ψ_q` with positive weights `μ_p` summing to at most `1`.
+  Its `ψ_q` are monotone rather than strictly increasing, are defined on `[0, 1]` only, and take
+  values in `[0, 1]`. Its `exists_universal_inner_kolmogorovSuperposition` is Kolmogorov's form
+  for every `n`, with monotone inner functions. It also has versions on arbitrary cubes and
+  compact sets, and approximation by functions from dense classes, which this file does not.
+* `google-deepmind/formal-papers-2026`, under `arxiv/2601.09659/`, public from 2026-12-05,
+  formalising de Carvalho's arXiv:2601.09659. Its `hasKolmogorovLorentzRep_of_isCompact` has the
+  Lorentz shape on any compact set, but chooses the inner functions after `f`: the weaker
+  `∀ f, ∃ g φ` form.
+* `math-proof/lemma`, under `Theorem/Analysis/Calculus/KolmogorovSuperposition/`, from
+  2026-10-25. Its `kolmogorov_superposition` is Kolmogorov's form for `n ≥ 2`, with the inner
+  functions chosen before `f`.
+
+Before them, the only other public Lean artefact known to us was the statement, without proof, of
+the weaker `∀ f, ∃ g φ` form in `leanprover/lean-eval`.
 -/
 
 @[expose] public section
