@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MiscMath.Analysis.KolmogorovArnold
+public import MiscMath.Analysis.SignedPermutationFolds
 public import MiscMath.Computability.RedBluePebbleGame
 public import MiscMath.Geometry.SphereCoveringExponent
 public import MiscMath.Probability.PoissonTrialsFixedMean
