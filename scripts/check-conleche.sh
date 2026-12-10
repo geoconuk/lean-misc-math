@@ -21,8 +21,11 @@
 # an export of a few hundred megabytes and checks it, which takes minutes.
 #
 # Both tools come with the Lean toolchain. From v4.35 the toolchain ships con-leche and the
-# exporter `leanexport` (lean4export, upstreamed) beside `lean`; Palomar's verification runs the
-# same binaries. The gate uses those of the toolchain `lean-toolchain` names, so nothing is
+# exporter `leanexport` (lean4export, upstreamed) beside `lean`. They are the binaries of the
+# release `lean-toolchain` names, built for the machine running this script, which need not be
+# the build Palomar runs: Palomar uses the x86-64 Linux build, and for a toolchain older than
+# v4.37.0-rc2 the build from that release (its checker-revisions.json pins them by hash). The
+# gate uses those of the toolchain `lean-toolchain` names, so nothing is
 # fetched or built and the export format always matches the compiler that wrote the .olean
 # files. Until 2026-09-28 the gate fetched con-leche at a pinned commit instead, built its
 # consistency proof and printed the axioms of its two main theorems before trusting the binary;

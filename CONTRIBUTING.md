@@ -142,6 +142,12 @@ prove. Novelty is *not* required, so a faithful formalisation of a published the
 the floor by construction — which is why the named results from the literature this
 repository is built around are the ones to register.
 
+Make that case in the submission itself. Since December 2026 Palomar's review checks research
+interest straight after classification and stops there on a failure, before anything reads the
+statements, and its reviewer works offline from what the submission supplies. A
+`formalization.yaml` that cites a paper without saying why it matters leaves the case to the
+reviewer's memory.
+
 The two bars are not the same test. A result can honestly belong here for being too small to
 justify Mathlib's reviewers and still be too routine for Palomar to index. Admission here is
 not a reason to submit.

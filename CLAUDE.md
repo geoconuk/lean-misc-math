@@ -82,9 +82,20 @@ Concretely, when generating a result, spend the care on:
    paper-worthy *and* as having a credible, identifiable research audience. A named
    theorem from the literature qualifies; a result admitted here only for being too small
    for Mathlib may well not. Novelty is not required. See
-   [Palomar registration](CONTRIBUTING.md#palomar-registration). Make the recommendation
-   and stop there. If George agrees, prepare the submission repository and hand it over;
-   the entry ID and version go under `## Provenance` after he has registered it.
+   [Palomar registration](CONTRIBUTING.md#palomar-registration).
+
+   If the result goes ahead, the submission's `formalization.yaml` has to make that case
+   itself. Palomar's review checks research interest straight after classification, and a
+   failure there ends it: the statements and definitions are then not read at all. Its
+   reviewer works offline, from what the submission supplies and its own knowledge, and
+   follows no link. So say, in `project.description` and the notes of `sources`, what the
+   source is and why it matters (where it appeared, what it is known for, who uses it), name
+   its research area under `classification`, and list under `related_formalizations` every
+   formalisation the search under House style found.
+
+   Make the recommendation and stop there. If George agrees, prepare the submission
+   repository and hand it over; the entry ID and version go under `## Provenance` after he
+   has registered it.
 
 A result that outgrows one file — several theorems from one paper, say, over a shared model
 — becomes a directory. Keep `MiscMath/<Area>/<Result>.lean` as the **roof**: it holds the
@@ -158,8 +169,13 @@ It is a release gate and not a per-result check, by George's decision: it re-che
 the part the kernel already guarantees, and says nothing about statements. It is not in CI:
 a run writes an export of a few hundred megabytes and checks it, which takes a few minutes.
 Paste the summary line it prints into the release notes. The exporter and con-leche are the
-binaries the Lean toolchain ships (from v4.35), so a toolchain bump moves them with it and
-nothing is pinned separately; the head of the script says what that takes on trust.
+binaries the Lean toolchain ships (from v4.35), in the build for the machine that runs the gate,
+so a toolchain bump moves them with it and nothing is pinned separately; the head of the script
+says what that takes on trust. They are not necessarily the binaries Palomar runs: Palomar uses
+the x86-64 Linux build, and for a toolchain older than `v4.37.0-rc2` the build from that release,
+pinned in its `checker-revisions.json`. The summary line names the toolchain and the SHA-256 of
+the binary that ran, so a verdict says exactly which checker gave it; do not describe it as
+Palomar's check.
 
 ## Never
 
@@ -203,11 +219,25 @@ Mathlib's naming convention is itself a search tool: a lemma about `a * b ≤ c`
 called something like `mul_le_of_…`. If you cannot guess a plausible name, that is
 weak evidence it is not there.
 
-Beyond Mathlib, [Formalpedia](https://prove2.me/formalpedia) — Prove2Me's library of
-agent-proved statements, searchable without an account at
-`https://prove2.me/formalpedia?q=<words>` — is worth a look once the statement is drafted,
-for a formalisation of the same theorem to hold ours against. It is a second rendering to
-compare shapes with, not a source: nothing there outside a mission's audited core is
-guaranteed a read by anyone, and nothing there can be a dependency here, since a Palomar
-Challenge may import only Lean core, Mathlib, Tau Ceti and CSLib, and a statement read
-through Formalpedia's definitions is not in Mathlib's vocabulary.
+Beyond Mathlib, search these too, once the statement is drafted. What they hold that bears on
+the result goes under `## Relation to Mathlib`, dated, and into `related_formalizations` in any
+Palomar submission, whose review can fail one for omitting a prior formalisation:
+
+- [Tau Ceti](https://github.com/TauCetiProject/TauCeti), first. A Palomar Challenge may import
+  it, so its definitions are the next best vocabulary after Mathlib's: a statement read through
+  one of them stays registrable, where one read through a definition of ours does not. Search it
+  as you would Mathlib, with `gh search code --repo TauCetiProject/TauCeti <words>`.
+- [Palomar](https://palomar-registry.org)'s registry, searchable at
+  `https://data.palomar-registry.org/api/v1/results?q=<words>`, for registered formalisations of
+  the same theorem or a neighbour of it.
+- Google DeepMind's [`formal-papers`](https://github.com/google-deepmind/formal-papers) and
+  [`formal-papers-2026`](https://github.com/google-deepmind/formal-papers-2026), large libraries
+  of formalised papers, which since December 2026 have overlapped two results here.
+- [Formalpedia](https://prove2.me/formalpedia), Prove2Me's library of agent-proved statements,
+  searchable without an account at `https://prove2.me/formalpedia?q=<words>`.
+
+All but Tau Ceti are second renderings to compare shapes with, not sources. Nothing there is
+guaranteed a read by anyone (in Formalpedia, nothing outside a mission's audited core), and
+nothing there can be a dependency here, since a Palomar Challenge may import only Lean core,
+Mathlib, Tau Ceti and CSLib, and a statement read through their definitions is not in Mathlib's
+vocabulary.
