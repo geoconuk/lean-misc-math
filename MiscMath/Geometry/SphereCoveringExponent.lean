@@ -1875,18 +1875,14 @@ private theorem eventually_nat_le_pow {q : ℝ} (hq : 1 < q) :
   have hqpow : 0 < q ^ n := pow_pos (by linarith) n
   exact le_of_lt ((div_lt_one hqpow).1 (hN n hn))
 
-/-- Random-covering upper bound (Wyner's Theorem 2 and its corollary): if
-`1 < lam * sin theta`, then for all large `n` some set of at most `⌊lam ^ n⌋` points of
-the sphere covers it with caps of angular radius `theta`. -/
-private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
-    {lam theta : ℝ}
-    (hlam1 : 1 < lam)
-    (htheta0 : 0 < theta)
-    (htheta_pi2 : theta < Real.pi / 2)
+/-- The margins of the random-covering argument: from `1 < lam * sin theta`, an angle `ε` for
+the net and an angle `a` for the random caps, with `ε + a = theta`, whose rate
+`lam * sin (a - ε)` still exceeds `1`. -/
+private theorem exists_margins_of_mul_sin_gt_one {lam theta : ℝ}
+    (htheta0 : 0 < theta) (htheta_pi2 : theta < Real.pi / 2)
     (hmul : 1 < lam * Real.sin theta) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n, N ≤ n →
-      ∃ C : Finset (SpherePoint n),
-        C.card ≤ ⌊lam ^ n⌋₊ ∧ SphericalCapCover n theta C := by
+    ∃ ε a : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ε < a ∧ a < Real.pi / 2 ∧ ε + a = theta ∧
+      1 < lam * Real.sin (a - ε) := by
   let f : ℝ → ℝ := fun t => lam * Real.sin (theta - t)
   have hfcont : Continuous f := by
     fun_prop
@@ -1909,34 +1905,108 @@ private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
     exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
   have hmargin : 1 < lam * Real.sin (theta - η) := by
     exact hr_sub hη_mem
-  let ε : ℝ := η / 2
-  let a : ℝ := theta - ε
-  let γ : ℝ := lam * Real.sin (a - ε)
-  have hε_pos : 0 < ε := by
-    dsimp [ε]
-    positivity
-  have hε_lt_theta : ε < theta := by
-    dsimp [ε]
+  refine ⟨η / 2, theta - η / 2, by positivity, ?_, by linarith, by linarith, by ring, ?_⟩
+  · linarith [hη_lt_theta, htheta_pi2, Real.pi_lt_four]
+  · have hrewrite : theta - η / 2 - η / 2 = theta - η := by ring
+    rwa [hrewrite]
+
+/-- The probabilistic step of the random-covering argument: if a finite set `Nnet` of centres
+is small against `exp (M * capMeasure n a)`, then some choice of `M` points of the sphere puts
+a point in the cap of angular radius `a` around every centre. -/
+private theorem exists_points_hitting_caps {n M : ℕ} (hn_two : 2 ≤ n) (hM_pos : 0 < M)
+    {a : ℝ} (ha_pos : 0 < a) (ha_pi2 : a < Real.pi / 2) (Nnet : Finset (SpherePoint n))
+    (hsmall : (Nnet.card : ℝ) * Real.exp (-(M : ℝ) * capMeasure n a) < 1) :
+    ∃ ω : Fin M → SpherePoint n, ∀ v ∈ Nnet, ∃ i : Fin M, ω i ∈ capAround v a := by
+  have hn0 : 0 < n := by omega
+  let μn : ProbabilityMeasure (SpherePoint n) := sphereProbabilityMeasure n hn0
+  let Ωμ : ProbabilityMeasure (Fin M → SpherePoint n) :=
+    ProbabilityMeasure.pi (fun _ : Fin M => μn)
+  let bad : SpherePoint n → Set (Fin M → SpherePoint n) :=
+    fun v => Set.pi Set.univ (fun _ : Fin M => (capAround v a)ᶜ)
+  let badUnion : Set (Fin M → SpherePoint n) := ⋃ v ∈ Nnet, bad v
+  have hbad_each :
+      ∀ v : SpherePoint n,
+        ((Ωμ : Measure (Fin M → SpherePoint n)).real (bad v)) ≤
+          Real.exp (-(M : ℝ) * capMeasure n a) := by
+    intro v
+    simpa [Ωμ, bad] using
+      badEvent_real_le_exp_neg (n := n) (M := M) hn_two hM_pos v ha_pos.le ha_pi2.le
+  have hunion :
+      ((Ωμ : Measure (Fin M → SpherePoint n)).real badUnion) ≤
+        (Nnet.card : ℝ) * Real.exp (-(M : ℝ) * capMeasure n a) := by
+    calc
+      ((Ωμ : Measure (Fin M → SpherePoint n)).real badUnion)
+        ≤ ∑ v ∈ Nnet, ((Ωμ : Measure (Fin M → SpherePoint n)).real (bad v)) := by
+            simpa [badUnion] using
+              MeasureTheory.measureReal_biUnion_finset_le
+                (μ := (Ωμ : Measure (Fin M → SpherePoint n))) Nnet bad
+      _ ≤ ∑ v ∈ Nnet, Real.exp (-(M : ℝ) * capMeasure n a) := by
+            exact Finset.sum_le_sum (fun v hv => hbad_each v)
+      _ = (Nnet.card : ℝ) * Real.exp (-(M : ℝ) * capMeasure n a) := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+  have hnotall : ¬ ∀ ω : Fin M → SpherePoint n, ω ∈ badUnion := by
+    intro hall
+    have hEq : badUnion = Set.univ := Set.eq_univ_iff_forall.mpr hall
+    have hreal_univ :
+        ((Ωμ : Measure (Fin M → SpherePoint n)).real Set.univ) = 1 := by
+      simp [Measure.real_def]
+    have hbad_eq_one :
+        ((Ωμ : Measure (Fin M → SpherePoint n)).real badUnion) = 1 := by
+      rw [hEq]
+      exact hreal_univ
     linarith
-  have hε_le_one : ε ≤ 1 := by
-    have : ε < 1 := by
-      dsimp [ε]
-      linarith [hη_lt_theta, htheta_pi2, Real.pi_lt_four]
-    linarith
-  have ha_pos : 0 < a := by
-    dsimp [a]
-    linarith
-  have ha_pi2 : a < Real.pi / 2 := by
-    dsimp [a]
-    linarith
-  have hε_lt_a : ε < a := by
-    dsimp [a, ε]
-    linarith
-  have hgamma : 1 < γ := by
-    have hrewrite : a - ε = theta - η := by
-      dsimp [a, ε]
-      ring
-    simpa [γ, hrewrite] using hmargin
+  rcases not_forall.mp hnotall with ⟨ω, hω⟩
+  refine ⟨ω, fun v hv => ?_⟩
+  have hnotbad : ω ∉ bad v := by
+    intro hbad
+    exact hω <| by
+      exact mem_iUnion.2 ⟨v, mem_iUnion.2 ⟨hv, hbad⟩⟩
+  have hnotforall : ¬ ∀ i : Fin M, ω i ∈ (capAround v a)ᶜ := by
+    simpa [bad, Set.mem_pi, Set.mem_univ] using hnotbad
+  push Not at hnotforall
+  simpa using hnotforall
+
+/-- The covering step of the random-covering argument: points that hit the cap of angular
+radius `a` around every point of an angular `ε`-net cover the sphere with caps of angular
+radius `ε + a`. -/
+private theorem sphericalCapCover_image_of_hits {n M : ℕ} {ε a : ℝ}
+    (Nnet : Finset (SpherePoint n))
+    (hNnet_cover :
+      ∀ u : SpherePoint n, ∃ v ∈ Nnet, InnerProductGeometry.angle u.val v.val ≤ ε)
+    (ω : Fin M → SpherePoint n) (hnet_hit : ∀ v ∈ Nnet, ∃ i : Fin M, ω i ∈ capAround v a) :
+    SphericalCapCover n (ε + a) (Finset.univ.image ω) := by
+  intro u
+  rcases hNnet_cover u with ⟨v, hv, huv⟩
+  rcases hnet_hit v hv with ⟨i, hi⟩
+  have hci : ω i ∈ Finset.univ.image ω := by
+    exact Finset.mem_image.mpr ⟨i, by simp, rfl⟩
+  have hvu : InnerProductGeometry.angle v.val (ω i).val ≤ a := by
+    simpa [InnerProductGeometry.angle_comm] using hi
+  have huc : InnerProductGeometry.angle u.val (ω i).val ≤ ε + a := by
+    calc
+      InnerProductGeometry.angle u.val (ω i).val
+        ≤ InnerProductGeometry.angle u.val v.val
+          + InnerProductGeometry.angle v.val (ω i).val := by
+            exact InnerProductGeometry.angle_le_angle_add_angle u.val v.val (ω i).val
+      _ ≤ ε + a := by gcongr
+  exact ⟨ω i, hci, huc⟩
+
+/-- Random-covering upper bound (Wyner's Theorem 2 and its corollary): if
+`1 < lam * sin theta`, then for all large `n` some set of at most `⌊lam ^ n⌋` points of
+the sphere covers it with caps of angular radius `theta`. -/
+private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
+    {lam theta : ℝ}
+    (hlam1 : 1 < lam)
+    (htheta0 : 0 < theta)
+    (htheta_pi2 : theta < Real.pi / 2)
+    (hmul : 1 < lam * Real.sin theta) :
+    ∃ N : ℕ, 2 ≤ N ∧ ∀ n, N ≤ n →
+      ∃ C : Finset (SpherePoint n),
+        C.card ≤ ⌊lam ^ n⌋₊ ∧ SphericalCapCover n theta C := by
+  obtain ⟨ε, a, hε_pos, hε_le_one, hε_lt_a, ha_pi2, hεa, hgamma⟩ :=
+    exists_margins_of_mul_sin_gt_one htheta0 htheta_pi2 hmul
+  set γ : ℝ := lam * Real.sin (a - ε) with hγdef
+  have ha_pos : 0 < a := by linarith
   have hA : 1 < 5 / ε := by
     have hfive : ε < 5 := by linarith
     exact (one_lt_div hε_pos).2 hfive
@@ -1960,9 +2030,8 @@ private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
   obtain ⟨Nratio, hNratio⟩ :=
     eventually_nat_le_pow (q := (lam * Real.sin a) / γ)
       ((one_lt_div hgamma_pos).2 hgamma0)
-  have hd : 0 < K := hK_pos
   obtain ⟨Nexp, hNexp⟩ :=
-    eventually_pow_mul_exp_neg_pow_lt_one hA hd hgamma
+    eventually_pow_mul_exp_neg_pow_lt_one hA hK_pos hgamma
   have hpow_lam : Tendsto (fun n : ℕ => lam ^ n) atTop atTop :=
     tendsto_pow_atTop_atTop_of_one_lt hlam1
   have hlarge :
@@ -1974,14 +2043,8 @@ private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
   have hn_floor : Nfloor ≤ n := by omega
   have hn_ratio : Nratio ≤ n := by omega
   have hn_two : 2 ≤ n := by omega
-  have hn0 : 0 < n := by omega
-  let Nnet : Finset (SpherePoint n) :=
-    Classical.choose (exists_finset_card_le_and_angle_cover n hε_pos hε_le_one)
-  have hNnet_cover :
-      ∀ u : SpherePoint n, ∃ v ∈ Nnet, InnerProductGeometry.angle u.val v.val ≤ ε := by
-    exact (Classical.choose_spec (exists_finset_card_le_and_angle_cover n hε_pos hε_le_one)).1
-  have hNnet_card : (Nnet.card : ℝ) ≤ (5 / ε) ^ n := by
-    exact (Classical.choose_spec (exists_finset_card_le_and_angle_cover n hε_pos hε_le_one)).2
+  obtain ⟨Nnet, hNnet_cover, hNnet_card⟩ :=
+    exists_finset_card_le_and_angle_cover n hε_pos hε_le_one
   let M : ℕ := ⌊lam ^ n⌋₊
   have hpow_ge_two : (2 : ℝ) ≤ lam ^ n := hNfloor n hn_floor
   have hM_half : lam ^ n / 2 ≤ (M : ℝ) := by
@@ -1992,11 +2055,6 @@ private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
     have : (0 : ℝ) < (M : ℝ) := by
       nlinarith [hM_half, hpow_ge_two]
     exact_mod_cast this
-  let μn : ProbabilityMeasure (SpherePoint n) := sphereProbabilityMeasure n hn0
-  let Ωμ : ProbabilityMeasure (Fin M → SpherePoint n) := ProbabilityMeasure.pi (fun _ : Fin M => μn)
-  let bad : SpherePoint n → Set (Fin M → SpherePoint n) :=
-    fun v => Set.pi Set.univ (fun _ : Fin M => (capAround v a)ᶜ)
-  let badUnion : Set (Fin M → SpherePoint n) := ⋃ v ∈ Nnet, bad v
   have hcap_lb :
       Real.sin a ^ (n - 1) * Real.cos a / (2 * (n : ℝ)) ≤ capMeasure n a :=
     capMeasure_ge hn_two ha_pos ha_pi2
@@ -2032,87 +2090,18 @@ private theorem eventual_sphericalCapCover_card_le_floor_of_mul_sin_gt_one
           mul_le_mul_of_nonneg_right hM_half (by positivity)
       _ ≤ (M : ℝ) * capMeasure n a :=
           mul_le_mul_of_nonneg_left hcap_lb (by positivity)
-  have hbad_each :
-      ∀ v : SpherePoint n,
-        ((Ωμ : Measure (Fin M → SpherePoint n)).real (bad v)) ≤
-          Real.exp (-K * γ ^ n) := by
-    intro v
-    have hbad0 :
-        ((Ωμ : Measure (Fin M → SpherePoint n)).real (bad v)) ≤
-          Real.exp (-(M : ℝ) * capMeasure n a) := by
-      simpa [Ωμ, bad] using
-        badEvent_real_le_exp_neg (n := n) (M := M) hn_two hM_pos v ha_pos.le ha_pi2.le
-    refine le_trans hbad0 ?_
-    have hexp_arg :
-        -(M : ℝ) * capMeasure n a ≤ -K * γ ^ n := by
-      linarith
-    exact Real.exp_le_exp.mpr hexp_arg
-  have hunion :
-      ((Ωμ : Measure (Fin M → SpherePoint n)).real badUnion) ≤
-        (Nnet.card : ℝ) * Real.exp (-K * γ ^ n) := by
-    calc
-      ((Ωμ : Measure (Fin M → SpherePoint n)).real badUnion)
-        ≤ ∑ v ∈ Nnet, ((Ωμ : Measure (Fin M → SpherePoint n)).real (bad v)) := by
-            simpa [badUnion] using
-              MeasureTheory.measureReal_biUnion_finset_le
-                (μ := (Ωμ : Measure (Fin M → SpherePoint n))) Nnet bad
-      _ ≤ ∑ v ∈ Nnet, Real.exp (-K * γ ^ n) := by
-            exact Finset.sum_le_sum (fun v hv => hbad_each v)
-      _ = (Nnet.card : ℝ) * Real.exp (-K * γ ^ n) := by
-            simp [Finset.sum_const, nsmul_eq_mul]
-  have hbad_lt_one :
-      ((Ωμ : Measure (Fin M → SpherePoint n)).real badUnion) < 1 := by
-    have hmul_le :
-        (Nnet.card : ℝ) * Real.exp (-K * γ ^ n) ≤
-          (5 / ε) ^ n * Real.exp (-K * γ ^ n) := by
-      exact mul_le_mul_of_nonneg_right hNnet_card (by positivity)
-    exact lt_of_le_of_lt (le_trans hunion hmul_le) (by simpa [γ] using hNexp n hn_exp)
-  have hnotall : ¬ ∀ ω : Fin M → SpherePoint n, ω ∈ badUnion := by
-    intro hall
-    have hEq : badUnion = Set.univ := Set.eq_univ_iff_forall.mpr hall
-    have hreal_univ :
-        ((Ωμ : Measure (Fin M → SpherePoint n)).real Set.univ) = 1 := by
-      simp [Measure.real_def]
-    have hbad_eq_one :
-        ((Ωμ : Measure (Fin M → SpherePoint n)).real badUnion) = 1 := by
-      rw [hEq]
-      exact hreal_univ
-    linarith
-  rcases not_forall.mp hnotall with ⟨ω, hω⟩
-  let C : Finset (SpherePoint n) := Finset.univ.image ω
-  have hCcard : C.card ≤ M := by
-    simpa [C] using (Finset.card_image_le (s := Finset.univ) (f := ω))
-  have hnet_hit :
-      ∀ v ∈ Nnet, ∃ i : Fin M, ω i ∈ capAround v a := by
-    intro v hv
-    have hnotbad : ω ∉ bad v := by
-      intro hbad
-      exact hω <| by
-        exact mem_iUnion.2 ⟨v, mem_iUnion.2 ⟨hv, hbad⟩⟩
-    have hnotforall : ¬ ∀ i : Fin M, ω i ∈ (capAround v a)ᶜ := by
-      simpa [bad, Set.mem_pi, Set.mem_univ] using hnotbad
-    push Not at hnotforall
-    simpa using hnotforall
-  have hcover : SphericalCapCover n theta C := by
-    intro u
-    rcases hNnet_cover u with ⟨v, hv, huv⟩
-    rcases hnet_hit v hv with ⟨i, hi⟩
-    have hci : ω i ∈ C := by
-      exact Finset.mem_image.mpr ⟨i, by simp, rfl⟩
-    have hvu : InnerProductGeometry.angle v.val (ω i).val ≤ a := by
-      simpa [InnerProductGeometry.angle_comm] using hi
-    have huc : InnerProductGeometry.angle u.val (ω i).val ≤ theta := by
-      calc
-        InnerProductGeometry.angle u.val (ω i).val
-          ≤ InnerProductGeometry.angle u.val v.val
-            + InnerProductGeometry.angle v.val (ω i).val := by
-              exact InnerProductGeometry.angle_le_angle_add_angle u.val v.val (ω i).val
-        _ ≤ ε + a := by gcongr
-        _ = theta := by
-              dsimp [a]
-              ring
-    exact ⟨ω i, hci, huc⟩
-  exact ⟨C, hCcard, hcover⟩
+  have hsmall : (Nnet.card : ℝ) * Real.exp (-(M : ℝ) * capMeasure n a) < 1 := by
+    have hexp : Real.exp (-(M : ℝ) * capMeasure n a) ≤ Real.exp (-K * γ ^ n) :=
+      Real.exp_le_exp.mpr (by linarith)
+    calc (Nnet.card : ℝ) * Real.exp (-(M : ℝ) * capMeasure n a)
+        ≤ (5 / ε) ^ n * Real.exp (-K * γ ^ n) :=
+          mul_le_mul hNnet_card hexp (by positivity) (by positivity)
+      _ < 1 := by simpa [γ] using hNexp n hn_exp
+  obtain ⟨ω, hnet_hit⟩ := exists_points_hitting_caps hn_two hM_pos ha_pos ha_pi2 Nnet hsmall
+  refine ⟨Finset.univ.image ω, ?_, ?_⟩
+  · simpa using (Finset.card_image_le (s := Finset.univ) (f := ω))
+  · rw [← hεa]
+    exact sphericalCapCover_image_of_hits Nnet hNnet_cover ω hnet_hit
 
 
 /-! ### The covering number in Mathlib's vocabulary -/
