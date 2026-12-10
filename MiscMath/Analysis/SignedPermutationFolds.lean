@@ -110,7 +110,8 @@ version dated 10 December 2026: Theorem 1 (statements 2 and 3) and
 Corollary 2 (statement 4), read through Definitions 1–3 (statement 5 and the definitions in
 `Spec`). Statement 1 is asserted, with a one-line reason, in the text following Definition 3.
 Statement 6 is asserted in the abstract, and argued in a few lines in the remarks on related work
-after Corollary 2. The preprint is not yet posted; its identifier will be added here when it is.
+after Corollary 2. The preprint is to be posted on Zenodo, under the DOI
+`10.5281/zenodo.25061927` reserved for it; until it is posted, the DOI does not resolve.
 
 The source is the authors' own and has not been refereed. The usual check that an informal
 statement is the theorem it claims to be, comparison with a published source, is therefore
