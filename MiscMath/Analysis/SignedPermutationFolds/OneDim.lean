@@ -27,7 +27,7 @@ radius `ρ` such that `C` is `RhoSep` (distinct centres more than `2ρ` apart):
 
 * `bumpU C ρ t = t - 2 ∑_{c ∈ C} min ρ (max 0 (t - c + ρ))` (auxiliary);
 * `capDist C ρ t = ρ - ∑_{c ∈ C} max 0 (ρ - |t - c|)`, which is `min ρ (dist t C)` for
-  separated `C`;
+  separated nonempty `C`, and `ρ` for `C = ∅`;
 * `bumpPsi = bumpU - capDist`, the source's `ψ`, constant on each `[c - ρ, c + ρ]`.
 -/
 
@@ -233,8 +233,9 @@ theorem exists_rhoSep (C : Finset ℝ) : ∃ ρ > 0, RhoSep C ρ := by
   · exact ⟨1, one_pos, fun c hc c' hc' hcc' =>
       absurd ⟨(c, c'), Finset.mem_offDiag.2 ⟨hc, hc', hcc'⟩⟩ h⟩
 
-/-- An auxiliary function `u`: `u t = t - 2 ∑_{c ∈ C} min ρ (max 0 (t - c + ρ))`. Slope `-1` on each
-`[c - ρ, c]`, slope `1` elsewhere, and `u t = u c + |t - c|` on `[c - ρ, c + ρ]`. -/
+/-- An auxiliary function `u`: `u t = t - 2 ∑_{c ∈ C} min ρ (max 0 (t - c + ρ))`. When `C` is
+`ρ`-separated and `ρ > 0`: slope `-1` on each `[c - ρ, c]`, slope `1` elsewhere, and
+`u t = u c + |t - c|` on `[c - ρ, c + ρ]`. -/
 noncomputable def bumpU (C : Finset ℝ) (ρ t : ℝ) : ℝ :=
   t - 2 * ∑ c ∈ C, min ρ (max 0 (t - c + ρ))
 
@@ -243,7 +244,8 @@ noncomputable def bumpU (C : Finset ℝ) (ρ t : ℝ) : ℝ :=
 noncomputable def capDist (C : Finset ℝ) (ρ t : ℝ) : ℝ :=
   ρ - ∑ c ∈ C, max 0 (ρ - |t - c|)
 
-/-- `ψ = u - φ`: constant (`= u c`) on each `[c - ρ, c + ρ]`, slope `1` outside. -/
+/-- `ψ = u - φ`. When `C` is `ρ`-separated and `ρ > 0`: constant (`= u c`) on each
+`[c - ρ, c + ρ]`, slope `1` outside. -/
 noncomputable def bumpPsi (C : Finset ℝ) (ρ t : ℝ) : ℝ :=
   bumpU C ρ t - capDist C ρ t
 

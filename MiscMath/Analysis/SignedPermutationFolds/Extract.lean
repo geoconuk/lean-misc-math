@@ -15,8 +15,9 @@ Support module of `MiscMath/Analysis/SignedPermutationFolds.lean`: the source's 
 If every active set of a fold list is exactly the set of designated slots `univ.map slot`,
 then the designated entries form a map in `foldClass s`: on cell `k`, output `i` reads
 coordinate `π_k i` (where `emb k (π_k i) = slot i`), so the cell matrix is `s • P_k` with
-`P_k i j = if j = π_k i then sign k j else 0`, a signed permutation. This is the only place
-where matrices and `Fin n`-indexed cells appear.
+`P_k i j = if j = π_k i then sign k j else 0`, a signed permutation. This is the step that turns
+the fold-list witness into the matrix cover `foldClass` asks for, and the only place in the proof
+where matrices and `Fin n`-indexed cells are built.
 -/
 
 @[expose] public section

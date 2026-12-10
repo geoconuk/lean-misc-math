@@ -19,6 +19,9 @@ slope `L > 0` and finitely many centres `z n` such that every output component s
 `|max_n (f_i (z n) - L ‖x - z n‖) - f_i x| ≤ η` on `K`
 
 (the Zhang et al. cone formula applied to `f` directly; no triangulation).
+
+Unlike the source's lemma, `exists_coneMax_approx` does not record that the centres lie in the
+cube. The construction chooses them there, but nothing downstream needs it.
 -/
 
 @[expose] public section

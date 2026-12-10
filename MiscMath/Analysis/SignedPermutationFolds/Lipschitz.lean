@@ -16,12 +16,12 @@ map in `𝓕_s` is `s`-Lipschitz for the max norm.
 
 The argument is the source's. Take `x, y` in the cube and the segment `γ u = x + u (y - x)`,
 `u ∈ [0, 1]`, which stays in the cube. Each cell meets the segment in a closed sub-interval of
-`[0, 1]` (`IsPolyhedron.convex`, `IsPolyhedron.isClosed`). The cells are finitely many, so every
-`u ∈ [0, 1)` has a right neighbourhood inside one of them, where `F ∘ γ` is affine with
-derivative `A (y - x)`, `A = s • (diagonal ε * σ.permMatrix ℝ)`. That vector has max norm at most
-`|s| ‖y - x‖` (`norm_smul_signedPerm_mulVec_le`), and the mean value inequality for right
-derivatives gives `‖F y - F x‖ ≤ |s| ‖y - x‖`. Continuity of `F` on the cube is taken as a
-hypothesis here; the roof supplies it from `continuousOn_of_mem_pwaClass`.
+`[0, 1]`, possibly empty or a single point (`IsPolyhedron.convex`, `IsPolyhedron.isClosed`). The
+cells are finitely many, so every `u ∈ [0, 1)` has a right neighbourhood inside one of them, where
+`F ∘ γ` is affine with derivative `A (y - x)`, `A = s • (diagonal ε * σ.permMatrix ℝ)`. That
+vector has max norm at most `|s| ‖y - x‖` (`norm_smul_signedPerm_mulVec_le`), and the mean value
+inequality for right derivatives gives `‖F y - F x‖ ≤ |s| ‖y - x‖`. Continuity of `F` on the cube
+is taken as a hypothesis here; the roof supplies it from `continuousOn_of_mem_pwaClass`.
 -/
 
 @[expose] public section

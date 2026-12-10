@@ -16,18 +16,21 @@ public import Mathlib.Order.Interval.Set.Infinite
 Every continuous map from the cube `[0,1]^d` to `ℝ^d` is a uniform limit of continuous
 piecewise-affine maps whose linear part on each cell is `s P`, where `P` is a signed permutation
 matrix that may vary from cell to cell and the gain `s > 0` is shared by all cells. The gain may
-depend on the target and on the accuracy, and in general it must: each such map is
-`s`-Lipschitz for the max norm, so no gain fixed before the target serves every target.
+depend on the target and on the accuracy, and in general it must depend on the target: each such
+map is `s`-Lipschitz for the max norm, so already in dimension `1` no gain fixed before the
+target serves every target.
 
 **The proof** follows the source in outline and is built in the support modules under
 `MiscMath/Analysis/SignedPermutationFolds/`. The target is first approximated coordinatewise by a
 maximum of cones `max_z (f_i(z) - L ‖x - z‖)` (`Cone`). That approximant is then realised, up to a
 small error, by a *fold list*: a piecewise-affine map into a larger space `ℝ^I` that on each cell
-sends each input coordinate, times `±s`, to its own output slot and is constant in the others
+sends each input coordinate, times `±s` and plus a constant, to its own output slot and is
+constant in the others
 (`FoldList`). Fold lists are stable under composition with coordinatewise folds, staircase copies
 and sorting (`Compose`, `OneDim`, `Structure`), and these build one whose designated slots carry
 the approximant (`Values`). Activity transfers (`Transfer`), applied in a fixed order (`Sweep`),
-move every cell's active slots onto the designated ones at arbitrarily small cost, and reading
+move every cell's active slots onto the designated ones while changing the designated slots by
+arbitrarily little, and reading
 those slots off gives a map whose matrix on every cell is `s` times a signed permutation
 (`Extract`). `Main` assembles the error budget; `Characterisations` turns the result into
 density in `C([0,1]^d, ℝ^d)`. `Lipschitz` proves the Lipschitz bound by the source's argument
@@ -65,9 +68,14 @@ Then:
    `𝓕_s` is `|s|`-Lipschitz on `K` for the max norm: `‖F x - F y‖ ≤ |s| ‖x - y‖` for all
    `x, y ∈ K`.
 
-Statement 6 is why the gain must depend on the target: for every `s` there is a continuous
-target that no map in `𝓕_s` approximates within `1/2` (the sanity checks). Nothing here bounds
-the gain from above in terms of `f` or `ε`.
+Statement 6 is why the gain must in general depend on the target: already for `d = 1`, for every
+`s` there is a continuous target that no map in `𝓕_s` approximates with uniform error less than
+`1/2` (the sanity checks). At `d = 0` every map is approximated exactly, at every gain. Statement 6
+also implies that for some targets, such as `t ↦ √t` on `[0,1]`, which is not Lipschitz, the gain
+must grow as the accuracy improves; that is not formalised here, and the source leaves open
+whether it must for Lipschitz targets. The advertised statements give no upper bound on the gain;
+the construction chooses `s = d N L` once the slope `L` and the `N` centres of the cone
+approximation are fixed.
 
 ## How to read these statements
 
@@ -83,10 +91,11 @@ the gain from above in terms of `f` or `ε`.
   `∀ x : Icc 0 1, g x = F x` says that `g` is the restriction of `F` to `K`.
 * In statement 3, `∃ δ < ε, ∀ x ∈ Icc 0 1, ‖F x - f x‖ ≤ δ` is `sup_{x ∈ K} ‖F x - f x‖ < ε`,
   written without `sSup`.
-* The cells may overlap, and a cell may meet `K` in a set with empty interior, where `F` does
+* The cells may overlap, and a cell may meet `K` in a set with empty interior, where `F` need
   not determine `A_k`. The constraint on the matrices keeps its force all the same: in
   dimension `1` the zero map is in `PA` but in no `𝓕_s` with `s ≠ 0` (the sanity checks).
-* `foldClass s` is defined for every real `s`, and the statements use it only for `s > 0`. For
+* `foldClass s` is defined for every real `s`. Statements 2 and 3 use it only for `s > 0`;
+  statements 5 and 6 hold for every real `s`. For
   `s < 0` it equals `foldClass (-s)`, since the signs `εᵢ` absorb the sign of `s`. A map in
   `foldClass 0` is constant on each cell's part of `K`, and so, by statement 6, constant on
   `K`.
@@ -97,7 +106,7 @@ the gain from above in terms of `f` or `ε`.
 ## Source
 
 G. A. Constantinides and Claude, *Universal approximation by signed-permutation folds*, preprint,
-version of 10 December 2026 (the later of two that day): Theorem 1 (statements 2 and 3) and
+version dated 10 December 2026: Theorem 1 (statements 2 and 3) and
 Corollary 2 (statement 4), read through Definitions 1–3 (statement 5 and the definitions in
 `Spec`). Statement 1 is asserted, with a one-line reason, in the text following Definition 3.
 Statement 6 is asserted in the abstract, and argued in a few lines in the remarks on related work
@@ -108,19 +117,62 @@ statement is the theorem it claims to be, comparison with a published source, is
 weaker here than for a result from the literature: the informal statement above and the
 preprint were written by the same people.
 
-The proofs were first written in a separate Lean development accompanying the preprint, on Lean
-and Mathlib `v4.28.0`, and ported here.
+The proofs of statements 1–5 were first written in a separate Lean development accompanying the
+preprint, on Lean and Mathlib `v4.28.0`, and ported here. The proof of statement 6 (`Lipschitz`)
+was written here, after the port, following the source's argument.
 
 ## Relation to Mathlib
 
-Mathlib has permutation matrices (`Equiv.Perm.permMatrix`), diagonal matrices, the sup norm on
-`Fin d → ℝ` and the type `C(X, Y)` of continuous maps; it has no polyhedra, no piecewise-affine
-maps and no signed permutation matrices. The three definitions in `Spec` are new for that
-reason. `foldClass` states signed permutations through Mathlib's permutation matrices, and
-`mem_signedPerms_iff` ties that reading to the source's entrywise definition.
+Searched on 2026-12-10, against the pinned Mathlib (`v4.37.0-rc2`, commit `0c200c9b`). Mathlib has
+permutation matrices (`Equiv.Perm.permMatrix`), diagonal matrices, the sup norm on `Fin d → ℝ`,
+the type `C(X, Y)` of continuous maps, and `LipschitzOnWith`, which statement 6 uses. It has no
+predicate for a polyhedron as a finite intersection of affine half-spaces: the nearest are
+`PointedCone.DualFG`, for half-spaces through the origin, and polytopes as convex hulls of finite
+sets, as in `Convex.exists_subset_interior_convexHull_finset_of_isCompact`; a polytope predicate
+was merged upstream after the pin (mathlib4#42647). It has no class of maps that are affine on
+each cell of a finite polyhedral cover, with or without prescribed linear parts, no predicate for
+signed permutation matrices, and no statement of the corollary. The three definitions in `Spec`
+are new for that reason. `foldClass` states signed permutations through Mathlib's permutation
+matrices, and `mem_signedPerms_iff` ties that reading to the source's entrywise definition.
 `continuousOn_of_mem_pwaClass` shows that continuity, which the definition of `pwaClass` does not
-ask for, holds all the same. Statement 6 uses Mathlib's `LipschitzOnWith`. The corollary is
-classical; Mathlib does not state it, and here it follows from the main theorem.
+ask for, holds all the same. The corollary is classical, and here it follows from the main
+theorem. It could also be reached through Mathlib's lattice form of the Stone–Weierstrass theorem
+(`ContinuousMap.sublattice_closure_eq_top`), applied coordinatewise, at the cost of showing that
+piecewise-affine maps are closed under `max` and `min`.
+
+Beyond Mathlib, also searched on 2026-12-10:
+
+* [Tau Ceti](https://github.com/TauCetiProject/TauCeti) has `TauCeti.IsConvexPolyhedron`, the same
+  sets as `IsPolyhedron` written with continuous affine functionals, and
+  `TauCeti.IsPiecewiseAffineOn f V`: `V` is covered by finitely many convex polyhedra, on each of
+  which `f` agrees with a continuous affine map. Up to writing each `x ↦ A x + b` as such a map,
+  `pwaClass univ` is the set of `F` with `IsPiecewiseAffineOn F (Icc 0 1)`; `pwaClass M` adds the
+  constraint on the linear parts, which Tau Ceti does not have. Tau Ceti also proves that such
+  maps are Lipschitz on convex sets (`IsPiecewiseAffineOn.exists_lipschitzOnWith`). This library
+  does not depend on Tau Ceti, so its definitions are not stated through Tau Ceti's.
+* Google DeepMind's [`formal-papers`](https://github.com/google-deepmind/formal-papers) builds a
+  library of piecewise-affine maps on Tau Ceti's. Its `lipschitzOnWith_sup_of_isClosed_cover` is the
+  general form of statement 6: a map affine on each of finitely many closed sets covering a convex
+  set is Lipschitz there with constant the largest operator norm of the affine pieces. Its
+  `IsGeneralizedPermutation`, over `ℝ`, is a signed permutation matrix. It also has universal
+  approximation theorems for ReLU networks, and
+  [`formal-papers-2026`](https://github.com/google-deepmind/formal-papers-2026) one for continuous
+  maps between topological vector spaces (arXiv:2609.07942). None is about signed-permutation
+  folds, and none proves the corollary.
+* The Lean project `uw-math-ai/lean-polyhedral-geometry`
+  (<https://github.com/uw-math-ai/lean-polyhedral-geometry>) defines `IsPolyhedron` as a finite
+  intersection of half-spaces. X. Allamigeon and R. D. Katz
+  formalised convex polyhedra in Coq (arXiv:1706.10269), and A. Aleksandrov and K. Völlinger
+  piecewise-affine activation functions of neural networks (arXiv:2301.12893). B. Goujon
+  (arXiv:2611.37762, November 2026) reports a Lean proof that certifiably `1`-Lipschitz ReLU
+  networks are universal approximators of the Euclidean `1`-Lipschitz maps, a neighbouring
+  approximation theorem with different constraints on the linear parts.
+* [Palomar](https://palomar-registry.org)'s registry and
+  [Formalpedia](https://prove2.me/formalpedia) hold nothing on this theorem or on the density of
+  piecewise-affine maps; Formalpedia has a natural-language definition of signed permutation
+  matrices.
+
+No formalisation of the main theorem was found.
 
 ## Where this differs from the source
 
@@ -128,12 +180,16 @@ classical; Mathlib does not state it, and here it follows from the main theorem.
   off `K` are unconstrained. The density statements read them through their restrictions to
   `K`.
 * The source fixes `d ≥ 1`; here `d = 0` is allowed.
-* The source defines `𝓕_s` for `s > 0`; here `foldClass s` is defined for every real `s`, and the
-  statements restrict to `s > 0`.
+* The source defines `𝓕_s` for `s > 0`; here `foldClass s` is defined for every real `s`.
+  Statements 2 and 3 restrict to `s > 0`; statements 5 and 6 hold for every real `s`.
 * The source defines signed permutation matrices entry by entry; `foldClass` uses Mathlib's
   permutation matrices, and statement 5 proves the two agree.
 * The source asserts continuity (statement 1) in its text, with a one-line reason; here it is a
   theorem.
+* The source shows that the cells meeting `K` in a set with empty interior can all be discarded,
+  the rest still covering `K`, and that a map in `𝓕_s` has derivative of the form `s P` at almost
+  every point of `K`. Neither is formalised. The sanity checks prove only a consequence in
+  dimension `1`: the zero map is in `PA` but in no `𝓕_s` with `s ≠ 0`.
 * The source states the Lipschitz bound (statement 6) for `s > 0`; here it holds for every real
   `s`, with constant `|s|`.
 * The source's remarks on related work also bound the gain from below for one target, `s ≥
@@ -152,9 +208,20 @@ The advertised statements are six theorems, `dense_foldClass`, `exists_foldClass
 `SignedPermutationFolds/Spec.lean`: `IsPolyhedron`, `pwaClass` and `foldClass`.
 
 The statements and their proofs were generated by Claude, and are kernel-verified and
-axiom-audited; the proofs are read by nobody. Every other lemma and definition here is proof,
-and may be read by no one. A best-effort read is not a review — satisfy yourself that the
-statement says what you need before relying on it. See the repository README.
+axiom-audited; no human has read the proofs. Every other lemma and definition here is proof, and
+may be read by no one. One machine read is on record, and its scope is stated exactly so that it
+is not taken for more. On 2026-12-10 an independent review of commit `2c0dfb9` by an OpenAI Codex
+agent (GPT-6) wrote down its own reading of the three definitions and six statements before
+reading this docstring or the source, then compared it with both (pp. 1–3 of the preprint). It
+re-ran the build, a fresh axiom audit, the import and convention checks and the audit self-test;
+derived the bounded form of the main theorem from the density form in a Lean file of its own; and
+enumerated the signed permutation matrices up to dimension `3`. It traced the outline of the proof
+through the support modules and read selected declarations in several of them, among them
+`Transfer`, `Main`, `Values` and `Cone`, but not every proof. It found no reason to change any
+statement, and eleven points in the prose, corrected since. It reused the installed build of
+Mathlib and ran no second kernel. It is not peer review, and a best-effort read is not a review
+either — satisfy yourself that the statement says what you need before relying on it. See the
+repository README.
 
 Before George's read, the first five advertised statements were read back blind. An agent was given
 them, and the three definitions they are stated through, and nothing else — no informal statement,
@@ -162,8 +229,10 @@ no source, no docstring. It rendered them into English, and the rendering was co
 informal statement above. It agrees clause by clause, including the order of the quantifiers in
 statement 3: the gain, the fold and the margin are chosen after `f` and `ε`. It surfaced one point
 the informal statement had left out, now said above: what `foldClass s` is for `s ≤ 0`. Its other
-edge cases — `d = 0`, an empty set of matrices, a margin `δ` that could only be negative if the cube
-were empty — agree with what is said above and in the sanity checks. The rendering is kept verbatim
+edge cases agree with what is said above and with the sanity checks — `d = 0`, and a margin `δ`
+that could only be negative if the cube were empty — or follow from the definitions directly:
+`pwaClass` of the empty set of matrices is empty, which no sanity check tests. The rendering is kept
+verbatim
 in `docs/readbacks/Analysis/SignedPermutationFolds.md`, with the model that wrote it and the date.
 
 The sixth statement, added afterwards, was read back blind in the same way: an agent was given it
@@ -333,10 +402,12 @@ example (s : ℝ) (hs : s ≠ 0) : (0 : (Fin 1 → ℝ) → Fin 1 → ℝ) ∉ f
     exact ⟨fun _ => ht.1, fun _ => ht.2⟩
   exact hinf ((finite_range _).subset hsub)
 
--- The gain in `exists_foldClass_approx` cannot be chosen before the target: for every gain `s`
--- there is a continuous target, `x ↦ (|s| + 1) x` on `[0,1]`, that no signed-permutation fold of
--- gain `s` approximates within `1/2`. By `lipschitzOnWith_of_mem_foldClass` a fold of gain `s`
--- rises by at most `|s|` from `0` to `1`, and the target rises by `|s| + 1`.
+-- The gain in `exists_foldClass_approx` cannot be chosen before the target, already in dimension
+-- `1`: for every gain `s` there is a continuous target, `x ↦ (|s| + 1) x` on `[0,1]`, that no
+-- signed-permutation fold of gain `s` approximates with uniform error less than `1/2`; every such
+-- fold is off by at least `1/2` somewhere. By `lipschitzOnWith_of_mem_foldClass` a fold of gain
+-- `s` rises by at most `|s|` from `0` to `1`, and the target rises by `|s| + 1`. Error exactly
+-- `1/2` can occur: at `s = 1` the fold `x ↦ x + 1/2` has it for the target `x ↦ 2 x`.
 example (s : ℝ) : ∃ f : (Fin 1 → ℝ) → Fin 1 → ℝ, ContinuousOn f (Icc 0 1) ∧
     ∀ F ∈ foldClass s, ∃ x ∈ Icc (0 : Fin 1 → ℝ) 1, 1 / 2 ≤ ‖F x - f x‖ := by
   refine ⟨fun x => (|s| + 1) • x, by fun_prop, fun F hF => ?_⟩

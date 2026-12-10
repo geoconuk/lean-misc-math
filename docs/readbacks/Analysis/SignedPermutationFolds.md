@@ -243,11 +243,12 @@ The rendering agrees with the informal statement clause by clause:
 
 It surfaced one point the informal statement had left out: `foldClass s` is defined for every
 real `s`, equals `foldClass (-s)` for `s < 0`, and at `s = 0` holds the maps constant on each
-cell. The roof's "How to read these statements" now says so. Its other edge cases — `d = 0`
-(where the density statements say only that their sets are not empty), an empty set of matrices
-(where `pwaClass` is empty and the continuity statement says nothing), and a margin `δ` that
-could only be negative if the cube were empty — agree with what the roof says and with its
-sanity checks.
+cell. The roof's "How to read these statements" now says so. Its other edge cases agree with what
+the roof says and with its sanity checks — `d = 0`, where the density statements say only that
+their sets are not empty, and a margin `δ` that could only be negative if the cube were empty —
+or follow from the definitions directly: for an empty set of matrices `pwaClass` is empty and the
+continuity statement says nothing, which no sanity check tests. (Corrected on 2026-12-10, after
+an external review: this paragraph first said all three agreed with the sanity checks.)
 
 No error of substance was found in the rendering.
 

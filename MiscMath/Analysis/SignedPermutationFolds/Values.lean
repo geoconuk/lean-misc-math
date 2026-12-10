@@ -32,6 +32,10 @@ produces this type directly.
 4. `negStage`: `w i n - ·`;
 5. `preTransfer`: sort each block `((i, ·), j)`; entry `((i, top), top)` is the max over `n`.
 
+Stages 4 and 5 differ harmlessly from the source, which applies them only to the entries with
+`j = top d`: here `negStage` acts on every entry and `preTransfer` sorts every block `((i, ·), j)`.
+The designated entries carry the same double maximum either way.
+
 **Designated slots.** `desigSlot d N i = ((i, top N), top d)`, where `top n = n - 1`.
 -/
 
