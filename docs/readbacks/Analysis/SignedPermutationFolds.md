@@ -1,11 +1,193 @@
 # Read-back: `Analysis/SignedPermutationFolds`
 
-The blind read-back of the advertised statements of universal approximation by
-signed-permutation folds, produced as [`docs/READBACK.md`](../../READBACK.md) describes. One
-round, current: it renders the five advertised statements, and the three definitions they are
-stated through, as they now stand.
+The blind read-backs of the advertised statements of universal approximation by
+signed-permutation folds, produced as [`docs/READBACK.md`](../../READBACK.md) describes. Two
+rounds, both current:
 
-## Round 1 (current), 2026-12-10
+- **Round 2** renders the sixth statement, `lipschitzOnWith_of_mem_foldClass`, added after the
+  first five had been read, together with the three definitions it reads.
+- **Round 1** renders the first five statements and the three definitions. None of them has
+  changed since.
+
+## Round 2 (current for `lipschitzOnWith_of_mem_foldClass`), 2026-12-10
+
+### What was sent
+
+- **Taken from:** an uncommitted draft on branch `signed-permutation-folds`, based on `d4c0ea2`,
+  on 2026-12-10. The SHA-256 of each stripped module exactly as sent is
+  - `3c3e2858a90975896d0ebe3507005a8c0eb639003cf9e6ce47bce46f09b57436` for Module 1, the same
+    file as in round 1;
+  - `28f787c5c0675563d51540279afbb56b202d456207e42196b3a16c24c0fef62e` for Module 2.
+- **Declaration:** `lipschitzOnWith_of_mem_foldClass`, from
+  `MiscMath/Analysis/SignedPermutationFolds.lean`. Only what changed was sent; the five round-1
+  statements were not.
+- **Definitions:** `IsPolyhedron`, `pwaClass` and `foldClass`, unchanged since round 1.
+- **The preamble:** Module 2 imports `Spec` and the Mathlib modules that give the norm on
+  `Fin d → ℝ` and `LipschitzOnWith`. With the proof replaced by `sorry`, it was elaborated against
+  the library before sending; the declaration as sent was checked, after normalising whitespace,
+  against the source.
+- **The prompt** was Part 2 of `READBACK.md`, verbatim, followed by the two stripped modules as
+  unlabelled Lean blocks; SHA-256
+  `6fd3b9693932b8023a135c2f5cffde40af04d0da702cdd6462a7aaa50cf8436d`. The agent's transcript
+  shows it received exactly this text, and one further message: the harness's instruction on how
+  to return its report.
+
+### Who wrote it
+
+`claude-opus-5-5` (Claude Opus 5.5), as a fresh subagent with no prior context, on 2026-12-10. It
+made four tool calls, checked in its transcript:
+
+- three ran in Mathlib's source and nowhere else: they read the definitions of
+  `Equiv.Perm.permMatrix` and `PEquiv.toMatrix`, looked for the extended distance on function
+  types, and checked the two `Real.Basic` import paths;
+- one was the hand-back.
+
+It opened no file of the repository outside Mathlib. Its hand-back is recorded below whole.
+
+### What the comparison found
+
+The rendering agrees with statement 6. For every `d`, every real `s` and every `F` in
+`foldClass s`, and for all `x, y` in the cube, `max_i |F(x)_i - F(y)_i| ≤ |s| · max_i |x_i - y_i|`.
+The rendering reads this, from Mathlib's source, off the extended sup distance on `Fin d → ℝ`. Its
+renderings of the three definitions agree with round 1's.
+
+It surfaced one point the roof had not made: at `s = 0` the statement forces `F` to be constant on
+the whole cube, where the roof had said only that a map in `foldClass 0` is constant on each
+cell's part of it. The roof's "How to read these statements" now says both. Its other edge cases
+(`d = 0`, `s < 0`, nothing said off the cube) agree with the roof, and its example that the
+hypothesis holds for every `d` and `s` (an affine map `x ↦ s x + b` on one cell) is correct.
+
+No error of substance was found in the rendering.
+
+### The rendering, verbatim
+
+Read-back of the supplied Lean, rendered from the Lean alone. I opened only Mathlib sources, to settle three Mathlib conventions: the permutation-matrix convention (`Equiv.Perm.permMatrix` / `PEquiv.toMatrix`), the metric on `Fin d → ℝ` (`edist_pi_def`), and whether the import `Mathlib.Basic.Real.Basic` exists. It does exist in this Mathlib checkout, and `Mathlib.Data.Real.Basic` is now a deprecated re-export of it.
+
+Notation: ℝ^d means the type of functions `Fin d → ℝ`, with vectors x = (x_0, …, x_{d−1}). The order on it is coordinatewise. So `Icc 0 1` in ℝ^d is the set {x : 0 ≤ x_i ≤ 1 for every i}, which is the unit cube [0,1]^d. The 0 and 1 there are the constant vectors.
+
+---
+
+**IsPolyhedron** (definition)
+
+Binders: an implicit natural number d, and a set C ⊆ ℝ^d.
+
+Meaning: C is a polyhedron when there exist:
+- a natural number m,
+- vectors a_0, …, a_{m−1} ∈ ℝ^d,
+- reals c_0, …, c_{m−1},
+
+such that C = {x ∈ ℝ^d : Σ_i a_{k,i} x_i ≤ c_k for every k < m}. In words, C is the solution set of finitely many non-strict linear inequalities.
+
+*Edge cases:* m = 0 is allowed, and then C = ℝ^d. A row with a_k = 0 is allowed: it imposes nothing if c_k ≥ 0, and makes C = ∅ if c_k < 0. So ∅ and ℝ^d both count as polyhedra. Nothing requires C to be bounded, nonempty or full-dimensional, so a hyperplane counts (via a pair of opposite inequalities). When d = 0 the dot product is the empty sum 0.
+
+---
+
+**pwaClass** (definition)
+
+Binders: an implicit natural number d, and a set M of d×d real matrices.
+
+Meaning: pwaClass M is the set of all functions F : ℝ^d → ℝ^d for which there exist:
+- a natural number n,
+- sets C_0, …, C_{n−1} ⊆ ℝ^d,
+- matrices A_0, …, A_{n−1} (d×d, real),
+- vectors b_0, …, b_{n−1} ∈ ℝ^d,
+
+such that all four of these hold:
+1. every C_k is a polyhedron in the sense of IsPolyhedron above;
+2. every A_k belongs to M;
+3. [0,1]^d ⊆ C_0 ∪ … ∪ C_{n−1};
+4. for every k and every x in both [0,1]^d and C_k, F(x) = A_k x + b_k. Here A_k x is the ordinary matrix–vector product, (A_k x)_i = Σ_j (A_k)_{ij} x_j.
+
+*Edge cases:*
+- F is unconstrained outside [0,1]^d.
+- The pieces C_k may extend beyond the cube, may overlap, may be empty, and need not partition anything.
+- Where two pieces overlap inside the cube, condition 4 forces both affine formulas to give the value F(x) there.
+- Continuity of F is not stated as a separate requirement.
+- The cube is nonempty for every d (for d = 0 it is the single point of ℝ^0), so n = 0 never satisfies condition 3, and n ≥ 1 in every witness.
+- The b_k are arbitrary vectors.
+
+---
+
+**foldClass** (definition)
+
+Binders: an implicit natural number d, and a real number s.
+
+Meaning: foldClass s is pwaClass M_s, where M_s is the set of d×d real matrices A for which there exist:
+- a permutation σ of {0, …, d−1},
+- a function ε : {0, …, d−1} → ℝ with ε_i = 1 or ε_i = −1 for every i,
+
+such that A = s · (diag(ε) · P_σ).
+
+- P_σ is Mathlib's permutation matrix of σ, with (P_σ)_{ij} = 1 if j = σ(i) and 0 otherwise, so (P_σ x)_i = x_{σ(i)}.
+- diag(ε) is the diagonal matrix with ε_0, …, ε_{d−1} on its diagonal.
+- s · multiplies every entry by s.
+
+So A has entry s·ε_i at position (i, σ(i)) and 0 elsewhere, and (A x)_i = s ε_i x_{σ(i)}. Since σ and ε range over all choices, M_s is exactly {s·Q : Q a d×d signed permutation matrix}.
+
+Unfolded, F ∈ foldClass s means: there are finitely many (n ≥ 1) polyhedra C_k covering [0,1]^d, and for each k a permutation σ_k, signs ε_k ∈ {±1}^d and a vector b_k ∈ ℝ^d, such that for every x ∈ [0,1]^d ∩ C_k and every i,
+
+  F(x)_i = s · ε_{k,i} · x_{σ_k(i)} + b_{k,i}.
+
+The same s is used on every piece. σ_k, ε_k and b_k may differ from piece to piece.
+
+*Edge cases:*
+- s may be any real number. If s = 0, M_s contains only the zero matrix, so F must be piecewise constant on the pieces.
+- s and −s give the same class, because ε absorbs the sign.
+- If d = 0, M_s contains only the empty matrix, and every F : ℝ^0 → ℝ^0 belongs to foldClass s.
+
+---
+
+**lipschitzOnWith_of_mem_foldClass** (theorem)
+
+Binders, all implicit and universally quantified, chosen in this order:
+- a natural number d,
+- a real number s,
+- a function F : ℝ^d → ℝ^d.
+
+Hypothesis: F ∈ foldClass s, as unfolded above.
+
+Conclusion: F is Lipschitz on [0,1]^d with constant ‖s‖₊, the absolute value |s| taken as a nonnegative real. Literally: for all x, y ∈ [0,1]^d,
+
+  edist(F(x), F(y)) ≤ |s| · edist(x, y),
+
+with both sides read in the extended nonnegative reals [0, ∞].
+
+This reading turns on Mathlib's metric on `Fin d → ℝ`. That is the product (sup) metric, edist(x, y) = max_i |x_i − y_i|, with the maximum over the empty index set equal to 0 when d = 0. Every distance involved is finite, so the statement is equivalent to
+
+  max_i |F(x)_i − F(y)_i| ≤ |s| · max_i |x_i − y_i|  for all x, y ∈ [0,1]^d.
+
+Both the domain and the codomain use the ℓ^∞ (sup) distance. The Euclidean distance is not used.
+
+*Edge cases:*
+- The conclusion concerns only points of the closed cube [0,1]^d and says nothing about F elsewhere.
+- d = 0: the cube is a single point, every distance is 0, and the conclusion holds trivially for every F (all of which are in the class).
+- s = 0: the conclusion says F takes one constant value on all of [0,1]^d.
+- s < 0: the constant is |s|.
+- The hypothesis is satisfiable for every d and s. For example, F(x) = s·x + b with any b ∈ ℝ^d is in the class: take n = 1, C_0 = ℝ^d (m = 0 inequalities), σ the identity and ε ≡ 1.
+- No continuity, disjointness of pieces, boundedness of pieces or condition on s is assumed beyond what the class definition states.
+
+### The Lean sent
+
+Module 1: the same file as in round 1, below.
+
+Module 2:
+
+```lean
+import MiscMath.Analysis.SignedPermutationFolds.Spec
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.EMetricSpace.Lipschitz
+
+namespace MiscMath.Analysis
+
+open Set SignedPermutationFolds
+
+theorem lipschitzOnWith_of_mem_foldClass {d : ℕ} {s : ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}
+    (hF : F ∈ foldClass s) : LipschitzOnWith ‖s‖₊ F (Icc 0 1)
+
+end MiscMath.Analysis
+```
+
+## Round 1 (current for the first five statements), 2026-12-10
 
 ### What was sent
 

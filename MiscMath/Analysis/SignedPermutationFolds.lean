@@ -6,6 +6,7 @@ Authors: George A. Constantinides (selection, specification), Claude (formalisat
 module
 
 public import MiscMath.Analysis.SignedPermutationFolds.Characterisations
+public import MiscMath.Analysis.SignedPermutationFolds.Lipschitz
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.Interval.Set.Infinite
 
@@ -15,9 +16,10 @@ public import Mathlib.Order.Interval.Set.Infinite
 Every continuous map from the cube `[0,1]^d` to `ℝ^d` is a uniform limit of continuous
 piecewise-affine maps whose linear part on each cell is `s P`, where `P` is a signed permutation
 matrix that may vary from cell to cell and the gain `s > 0` is shared by all cells. The gain may
-depend on the target and on the accuracy.
+depend on the target and on the accuracy, and in general it must: each such map is
+`s`-Lipschitz for the max norm, so no gain fixed before the target serves every target.
 
-**The proof** follows the source and is built in the support modules under
+**The proof** follows the source in outline and is built in the support modules under
 `MiscMath/Analysis/SignedPermutationFolds/`. The target is first approximated coordinatewise by a
 maximum of cones `max_z (f_i(z) - L ‖x - z‖)` (`Cone`). That approximant is then realised, up to a
 small error, by a *fold list*: a piecewise-affine map into a larger space `ℝ^I` that on each cell
@@ -28,7 +30,8 @@ the approximant (`Values`). Activity transfers (`Transfer`), applied in a fixed 
 move every cell's active slots onto the designated ones at arbitrarily small cost, and reading
 those slots off gives a map whose matrix on every cell is `s` times a signed permutation
 (`Extract`). `Main` assembles the error budget; `Characterisations` turns the result into
-density in `C([0,1]^d, ℝ^d)`.
+density in `C([0,1]^d, ℝ^d)`. `Lipschitz` proves the Lipschitz bound by the source's argument
+along a segment.
 
 ## Informal statement
 
@@ -58,8 +61,13 @@ Then:
 5. **Signed permutations, entry by entry** (`mem_signedPerms_iff`). For every real `s`, the
    matrices `s • (diagonal ε * σ.permMatrix ℝ)` with every `εᵢ = ±1` are exactly the matrices
    `s • P` with `P` a signed permutation matrix entry by entry.
+6. **Lipschitz bound** (`lipschitzOnWith_of_mem_foldClass`). For every real `s`, every map in
+   `𝓕_s` is `|s|`-Lipschitz on `K` for the max norm: `‖F x - F y‖ ≤ |s| ‖x - y‖` for all
+   `x, y ∈ K`.
 
-Nothing here bounds the gain `s` in terms of `f` or `ε`.
+Statement 6 is why the gain must depend on the target: for every `s` there is a continuous
+target that no map in `𝓕_s` approximates within `1/2` (the sanity checks). Nothing here bounds
+the gain from above in terms of `f` or `ε`.
 
 ## How to read these statements
 
@@ -79,17 +87,21 @@ Nothing here bounds the gain `s` in terms of `f` or `ε`.
   not determine `A_k`. The constraint on the matrices keeps its force all the same: in
   dimension `1` the zero map is in `PA` but in no `𝓕_s` with `s ≠ 0` (the sanity checks).
 * `foldClass s` is defined for every real `s`, and the statements use it only for `s > 0`. For
-  `s < 0` it equals `foldClass (-s)`, since the signs `εᵢ` absorb the sign of `s`, and
-  `foldClass 0` holds the maps that are constant on the part of each cell inside `K`.
+  `s < 0` it equals `foldClass (-s)`, since the signs `εᵢ` absorb the sign of `s`. A map in
+  `foldClass 0` is constant on each cell's part of `K`, and so, by statement 6, constant on
+  `K`.
+* In statement 6, `LipschitzOnWith ‖s‖₊ F (Icc 0 1)` is Mathlib's Lipschitz condition on `K`
+  for the sup norm, with constant `‖s‖₊`, which is `|s|` as a non-negative real.
 * At `d = 0`, `ℝ^0` is a point and every statement holds trivially.
 
 ## Source
 
 G. A. Constantinides and Claude, *Universal approximation by signed-permutation folds*, preprint,
-version of 10 December 2026: Theorem 1 (statements 2 and 3) and Corollary 2 (statement 4), read
-through Definitions 1–3 (statement 5 and the definitions in `Spec`). Statement 1 is asserted,
-with a one-line reason, in the text following Definition 3. The preprint is not yet posted; its
-identifier will be added here when it is.
+version of 10 December 2026 (the later of two that day): Theorem 1 (statements 2 and 3) and
+Corollary 2 (statement 4), read through Definitions 1–3 (statement 5 and the definitions in
+`Spec`). Statement 1 is asserted, with a one-line reason, in the text following Definition 3.
+Statement 6 is asserted in the abstract, and argued in a few lines in the remarks on related work
+after Corollary 2. The preprint is not yet posted; its identifier will be added here when it is.
 
 The source is the authors' own and has not been refereed. The usual check that an informal
 statement is the theorem it claims to be, comparison with a published source, is therefore
@@ -107,8 +119,8 @@ maps and no signed permutation matrices. The three definitions in `Spec` are new
 reason. `foldClass` states signed permutations through Mathlib's permutation matrices, and
 `mem_signedPerms_iff` ties that reading to the source's entrywise definition.
 `continuousOn_of_mem_pwaClass` shows that continuity, which the definition of `pwaClass` does not
-ask for, holds all the same. The corollary is classical; Mathlib does not state it, and here it
-follows from the main theorem.
+ask for, holds all the same. Statement 6 uses Mathlib's `LipschitzOnWith`. The corollary is
+classical; Mathlib does not state it, and here it follows from the main theorem.
 
 ## Where this differs from the source
 
@@ -122,6 +134,11 @@ follows from the main theorem.
   permutation matrices, and statement 5 proves the two agree.
 * The source asserts continuity (statement 1) in its text, with a one-line reason; here it is a
   theorem.
+* The source states the Lipschitz bound (statement 6) for `s > 0`; here it holds for every real
+  `s`, with constant `|s|`.
+* The source's remarks on related work also bound the gain from below for one target, `s ≥
+  d (1 - 2ε)` when `F ∈ 𝓕_s` is within `ε` of `x ↦ (x₁, …, x₁)` and `d ≥ 2`, and compare the
+  result with the Euclidean case and with earlier constructions. None of that is formalised here.
 
 ## Provenance
 
@@ -129,26 +146,31 @@ Result selected and specified by George A. Constantinides, who has read its adve
 statements, and the definitions they are stated through, against the informal claim above on a
 best-effort basis.
 
-The advertised statements are five theorems, `dense_foldClass`, `exists_foldClass_approx`,
-`dense_pwaClass`, `continuousOn_of_mem_pwaClass` and `mem_signedPerms_iff`, stated through
-three definitions in `SignedPermutationFolds/Spec.lean`: `IsPolyhedron`, `pwaClass` and
-`foldClass`.
+The advertised statements are six theorems, `dense_foldClass`, `exists_foldClass_approx`,
+`dense_pwaClass`, `continuousOn_of_mem_pwaClass`, `mem_signedPerms_iff` and
+`lipschitzOnWith_of_mem_foldClass`, stated through three definitions in
+`SignedPermutationFolds/Spec.lean`: `IsPolyhedron`, `pwaClass` and `foldClass`.
 
 The statements and their proofs were generated by Claude, and are kernel-verified and
 axiom-audited; the proofs are read by nobody. Every other lemma and definition here is proof,
 and may be read by no one. A best-effort read is not a review — satisfy yourself that the
 statement says what you need before relying on it. See the repository README.
 
-Before George's read, the advertised statements were read back blind. An agent was given them,
-and the three definitions they are stated through, and nothing else — no informal statement, no
-source, no docstring. It rendered them into English, and the rendering was compared with the
+Before George's read, the first five advertised statements were read back blind. An agent was given
+them, and the three definitions they are stated through, and nothing else — no informal statement,
+no source, no docstring. It rendered them into English, and the rendering was compared with the
 informal statement above. It agrees clause by clause, including the order of the quantifiers in
-statement 3: the gain, the fold and the margin are chosen after `f` and `ε`. It surfaced one
-point the informal statement had left out, now said above: what `foldClass s` is for `s ≤ 0`.
-Its other edge cases — `d = 0`, an empty set of matrices, a margin `δ` that could only be
-negative if the cube were empty — agree with what is said above and in the sanity checks. The
-rendering is kept verbatim in `docs/readbacks/Analysis/SignedPermutationFolds.md`, with the model
-that wrote it and the date.
+statement 3: the gain, the fold and the margin are chosen after `f` and `ε`. It surfaced one point
+the informal statement had left out, now said above: what `foldClass s` is for `s ≤ 0`. Its other
+edge cases — `d = 0`, an empty set of matrices, a margin `δ` that could only be negative if the cube
+were empty — agree with what is said above and in the sanity checks. The rendering is kept verbatim
+in `docs/readbacks/Analysis/SignedPermutationFolds.md`, with the model that wrote it and the date.
+
+The sixth statement, added afterwards, was read back blind in the same way: an agent was given it
+and the same three definitions, and nothing else. Its rendering agrees with statement 6: for all
+`x, y` in `K`, the max-norm distance between `F x` and `F y` is at most `|s|` times that between
+`x` and `y`, for every real `s`. It surfaced one point, now said above: at `s = 0` the statement
+forces `F` to be constant on `K`. The rendering is kept in the same file.
 -/
 
 @[expose] public section
@@ -209,6 +231,12 @@ theorem mem_signedPerms_iff {d : ℕ} (s : ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
       ((∀ i, ∃! j, P i j ≠ 0) ∧ (∀ j, ∃! i, P i j ≠ 0) ∧
         ∀ i j, P i j ≠ 0 → P i j = 1 ∨ P i j = -1) ∧ A = s • P :=
   exists_perm_diagonal_iff_isSignedPerm s A
+
+/-- **Lipschitz bound.** Every map in `foldClass s` is `|s|`-Lipschitz on the unit cube, for the
+max norm on `ℝ^d`. -/
+theorem lipschitzOnWith_of_mem_foldClass {d : ℕ} {s : ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}
+    (hF : F ∈ foldClass s) : LipschitzOnWith ‖s‖₊ F (Icc 0 1) :=
+  lipschitzOnWith_of_mem_foldClass_of_continuousOn hF (continuousOn_of_mem_pwaClass hF)
 
 /-! ## Sanity checks
 
@@ -304,6 +332,36 @@ example (s : ℝ) (hs : s ≠ 0) : (0 : (Fin 1 → ℝ) → Fin 1 → ℝ) ∉ f
     rintro _ ⟨t, ht, rfl⟩
     exact ⟨fun _ => ht.1, fun _ => ht.2⟩
   exact hinf ((finite_range _).subset hsub)
+
+-- The gain in `exists_foldClass_approx` cannot be chosen before the target: for every gain `s`
+-- there is a continuous target, `x ↦ (|s| + 1) x` on `[0,1]`, that no signed-permutation fold of
+-- gain `s` approximates within `1/2`. By `lipschitzOnWith_of_mem_foldClass` a fold of gain `s`
+-- rises by at most `|s|` from `0` to `1`, and the target rises by `|s| + 1`.
+example (s : ℝ) : ∃ f : (Fin 1 → ℝ) → Fin 1 → ℝ, ContinuousOn f (Icc 0 1) ∧
+    ∀ F ∈ foldClass s, ∃ x ∈ Icc (0 : Fin 1 → ℝ) 1, 1 / 2 ≤ ‖F x - f x‖ := by
+  refine ⟨fun x => (|s| + 1) • x, by fun_prop, fun F hF => ?_⟩
+  by_contra h
+  push Not at h
+  have h0 : (0 : Fin 1 → ℝ) ∈ Icc (0 : Fin 1 → ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have h1 : (1 : Fin 1 → ℝ) ∈ Icc (0 : Fin 1 → ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have hL := lipschitzOnWith_iff_norm_sub_le.1 (lipschitzOnWith_of_mem_foldClass hF) h1 h0
+  have hn1 : ‖(1 : Fin 1 → ℝ)‖ = 1 := by simp
+  rw [sub_zero, hn1, mul_one, coe_nnNorm, Real.norm_eq_abs] at hL
+  have hf : ‖(|s| + 1) • (1 : Fin 1 → ℝ) - (|s| + 1) • (0 : Fin 1 → ℝ)‖ = |s| + 1 := by
+    rw [smul_zero, sub_zero, norm_smul, hn1, mul_one, Real.norm_eq_abs, abs_of_pos (by positivity)]
+  have htri : ‖(|s| + 1) • (1 : Fin 1 → ℝ) - (|s| + 1) • (0 : Fin 1 → ℝ)‖ ≤
+      ‖F 1 - (|s| + 1) • (1 : Fin 1 → ℝ)‖ + ‖F 1 - F 0‖ +
+        ‖F 0 - (|s| + 1) • (0 : Fin 1 → ℝ)‖ := by
+    have e : (|s| + 1) • (1 : Fin 1 → ℝ) - (|s| + 1) • (0 : Fin 1 → ℝ) =
+        -(F 1 - (|s| + 1) • (1 : Fin 1 → ℝ)) + (F 1 - F 0) +
+          (F 0 - (|s| + 1) • (0 : Fin 1 → ℝ)) := by
+      abel
+    rw [e]
+    refine (norm_add₃_le).trans ?_
+    rw [norm_neg]
+  have ha := h 1 h1
+  have hb := h 0 h0
+  linarith
 
 end Sanity
 

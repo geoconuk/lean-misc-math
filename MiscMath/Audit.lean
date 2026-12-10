@@ -25,6 +25,7 @@ import all MiscMath.Analysis.SignedPermutationFolds.Compose
 import all MiscMath.Analysis.SignedPermutationFolds.Cone
 import all MiscMath.Analysis.SignedPermutationFolds.Extract
 import all MiscMath.Analysis.SignedPermutationFolds.FoldList
+import all MiscMath.Analysis.SignedPermutationFolds.Lipschitz
 import all MiscMath.Analysis.SignedPermutationFolds.Main
 import all MiscMath.Analysis.SignedPermutationFolds.OneDim
 import all MiscMath.Analysis.SignedPermutationFolds.Polyhedra
