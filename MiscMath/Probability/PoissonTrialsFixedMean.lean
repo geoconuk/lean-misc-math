@@ -172,6 +172,12 @@ stronger vertex one. It surfaced two things: the empty-`s` degeneracy recorded a
 which the docstring had not mentioned, and a summation variable in the equality clause of
 Theorem 3 that shadowed the bound variable it was stated under, since renamed.
 
+On 2026-12-10 the signature of `bernExp_eq_integral_pi_bernoulliMeasure` was rewritten with
+`.val` and `.property` in place of `.1` and `.2`, which Mathlib's linters now reject; the
+statement elaborates to the same term as before. It was read back blind again, and the rendering
+agreed with the account here. The rendering is kept in
+`docs/readbacks/Probability/PoissonTrialsFixedMean.md`.
+
 One error reached publication and was caught later, by an external accuracy review of
 draft announcement posts rather than by a read-back or either check script. The gloss under
 Theorem 4's display read "the *heaviest* below it", where the regime is `k ≤ lam - 1` and

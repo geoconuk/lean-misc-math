@@ -135,7 +135,7 @@ theorem bernExp_eq_integral_pi_bernoulliMeasure {s : Finset ι} {p : ι → ℝ}
             g (Finset.univ.filter (fun z => ω z = true)).card
           ∂(MeasureTheory.Measure.pi fun z : {x // x ∈ s} =>
               ProbabilityTheory.bernoulliMeasure true false
-                ⟨p z.1, h0 z.1 z.2, h1 z.1 z.2⟩) := by
+                ⟨p z.val, h0 z.val z.property, h1 z.val z.property⟩) := by
   classical
   set q : {x // x ∈ s} → unitInterval :=
     fun z => ⟨p z.val, h0 z.val z.property, h1 z.val z.property⟩ with hqdef
