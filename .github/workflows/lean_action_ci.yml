@@ -50,18 +50,25 @@ jobs:
           PalomarHoeffdingTypeCheck PalomarKolmogorovArnoldTypeCheck
           PalomarRedBluePebbleGameTypeCheck
 
-      # `homepage` is load-bearing. The action decides whether to build a Jekyll
-      # landing page with a literal `[ -d <homepage> ]`, and the input defaults to
-      # `docs` — which here is the template/examples directory, not a Jekyll site.
-      # Left at the default it detects one, runs ruby/setup-ruby with
-      # `bundler-cache: true` against `docs/`, and bundler exits 10 ("could not locate
-      # Gemfile"). Pointing it at a folder that does not exist skips the Jekyll steps;
-      # uploading and deploying the API docs is gated separately and still happens.
+      # Pinned to a commit of the action's `main` branch, which its README recommends.
+      # The `v1` branch, frozen since July 2025, ran out of memory building the docs
+      # from December 2026 ("resource exhausted ... not enough memory").
       #
-      # Note the pinned `@v1` accepts only api_docs, blueprint, homepage, build_args
-      # and lake_package_directory. The action's `main` branch has a larger set
-      # (adding `deploy` and `references`) that v1 will silently ignore with only a
-      # warning — check the inputs against the ref actually pinned before editing.
-      - uses: leanprover-community/docgen-action@v1
+      # `build-page: false` skips the Jekyll landing page. `homepage` still matters:
+      # the API docs are built into that folder and uploaded from it, and it defaults
+      # to `docs`, which here is the template directory, not a Jekyll site. So it
+      # names a folder the repository does not have. (Under `v1`, which has no
+      # `build-page`, the missing folder was also what skipped Jekyll; left at `docs`,
+      # bundler exited 10, "could not locate Gemfile".)
+      #
+      # `deploy` publishes to GitHub Pages only from `main`. The docs are still built on
+      # every push, so a branch shows whether they build, but cannot replace the
+      # published docs before it is merged; `v1` deployed from any push.
+      #
+      # Check inputs against the commit actually pinned before editing: an unknown
+      # input is only a warning, so a misspelt or missing one is silently ignored.
+      - uses: leanprover-community/docgen-action@dacc1acc2a3f532cc577266979ba9c36c7593f7c # main, 2026-10-05
         with:
+          build-page: false
+          deploy: ${{ github.ref == 'refs/heads/main' }}
           homepage: .no-jekyll-homepage
