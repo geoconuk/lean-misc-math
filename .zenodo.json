@@ -73,6 +73,12 @@
       "identifier": "10.1145/800076.802486",
       "scheme": "doi",
       "resource_type": "publication-conferencepaper"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.25061927",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
     }
   ]
 }
