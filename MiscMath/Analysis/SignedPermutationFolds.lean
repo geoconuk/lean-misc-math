@@ -86,7 +86,7 @@ Nothing here bounds the gain `s` in terms of `f` or `ε`.
 ## Source
 
 G. A. Constantinides and Claude, *Universal approximation by signed-permutation folds*, preprint,
-version of 9 December 2026: Theorem 1 (statements 2 and 3) and Corollary 2 (statement 4), read
+version of 10 December 2026: Theorem 1 (statements 2 and 3) and Corollary 2 (statement 4), read
 through Definitions 1–3 (statement 5 and the definitions in `Spec`). Statement 1 is asserted,
 with a one-line reason, in the text following Definition 3. The preprint is not yet posted; its
 identifier will be added here when it is.
